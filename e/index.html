@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F172A">
+  <title>Volunteer sign-up</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232563EB'/%3E%3Cpath d='M9 15.5l4.6 4.6L23 10.7' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/vf.css">
+  <script src="/config.js"></script>
+  <script src="/assets/vf.js"></script>
+  <style>
+    .hero { position: relative; overflow: hidden; background: radial-gradient(110% 120% at 85% 0%, #1E3A8A 0%, #0F172A 60%); color: #CBD5E1; }
+    .heroIn { max-width: 980px; margin: 0 auto; padding: 44px clamp(18px, 4vw, 32px) 96px; }
+    .hero h1 { color: #fff; font-size: clamp(34px, 6vw, 56px); max-width: 18ch; }
+    .hero .org { margin-top: 10px; font-weight: 700; color: #93C5FD; font-size: 18px; }
+    .hero .desc { margin-top: 16px; max-width: 60ch; font-size: 17.5px; white-space: pre-line; }
+    .facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .fact { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.08); box-shadow: 0 1px 0 rgba(255,255,255,.08) inset; color: #E2E8F0; font-weight: 600; font-size: 15px; }
+    .fact svg { width: 18px; height: 18px; color: #93C5FD; }
+    .wrap { max-width: 980px; margin: -58px auto 0; padding: 0 clamp(14px, 4vw, 32px) calc(120px + var(--safe-b)); position: relative; }
+    .sheet { padding: clamp(20px, 3.5vw, 34px); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--lift-3); }
+    .sheet h2 { font-size: clamp(24px, 3vw, 30px); }
+    .sheet .sub { margin-top: 6px; color: var(--ink-2); }
+    .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; perspective: 1400px; }
+    .day { padding: 16px; border-radius: var(--r-l); background: var(--canvas); box-shadow: 0 2px 4px rgba(15,23,42,.06) inset; }
+    .dayHead { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .cal { flex: none; width: 54px; border-radius: 14px; overflow: hidden; text-align: center; background: var(--surface); box-shadow: 0 1px 0 #fff inset, 0 3px 0 var(--line-2), 0 10px 16px -8px rgba(15,23,42,.35); }
+    .cal small { display: block; padding: 3px 0; background: var(--navy); color: #fff; font-size: 11.5px; font-weight: 800; }
+    .cal b { display: block; padding: 3px 0 5px; font-size: 22px; font-weight: 800; color: var(--navy); line-height: 1.1; }
+    .dayHead .dn { font-weight: 800; color: var(--navy); font-size: 17px; }
+    .dayHead .dc { font-size: 14px; color: var(--ink-3); font-weight: 600; }
+    .slot { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: center; width: 100%; margin-top: 8px; padding: 12px 14px; border: 0; border-radius: 15px; text-align: left;
+      background: var(--surface); box-shadow: 0 1px 0 #fff inset, 0 3px 0 var(--line-2), 0 10px 18px -12px rgba(15,23,42,.35); transition: transform .09s, box-shadow .09s, background-color .15s; }
+    .slot:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--line-2); }
+    .slot .box { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line-2); background: #fff; }
+    .slot .box svg { width: 16px; height: 16px; opacity: 0; }
+    .slot .sn { font-weight: 700; color: var(--navy); line-height: 1.25; }
+    .slot .sl { font-size: 13.5px; color: var(--ink-3); font-weight: 600; }
+    .slot[aria-pressed="true"] { background: var(--accent); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 3px 0 var(--accent-edge), 0 12px 22px -10px var(--accent-glow); }
+    .slot[aria-pressed="true"] .sn { color: #fff; }
+    .slot[aria-pressed="true"] .sl { color: #DBEAFE; }
+    .slot[aria-pressed="true"] .box { background: #fff; border-color: #fff; }
+    .slot[aria-pressed="true"] .box svg { opacity: 1; }
+    .slot:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+    .slot.mine { background: var(--go-soft); box-shadow: 0 3px 0 #A7F3D0; }
+    .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .details { margin-top: 26px; }
+    .note { margin-top: 18px; }
+    .bar { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 12px clamp(14px, 4vw, 32px) calc(12px + var(--safe-b)); background: rgba(255,255,255,.92); backdrop-filter: blur(10px); box-shadow: 0 -1px 0 var(--line), 0 -20px 40px -24px rgba(15,23,42,.35); }
+    .barIn { display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 916px; margin: 0 auto; }
+    .barIn .cnt { font-weight: 800; color: var(--navy); }
+    .barIn .cnt small { display: block; font-weight: 600; color: var(--ink-3); font-size: 14px; }
+    .closed, .done { text-align: center; padding: 20px 4px; }
+    .done .gateIcon { background: linear-gradient(160deg, #10B981, #059669); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 6px 0 #064E3B, 0 30px 40px -18px rgba(5,150,105,.6); }
+    .list { display: grid; gap: 8px; max-width: 520px; margin: 18px auto 0; padding: 0; list-style: none; text-align: left; }
+    .list li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--canvas); font-weight: 700; color: var(--navy); }
+    .list li .pill { margin-left: auto; }
+    .skel { height: 120px; border-radius: var(--r-l); background: linear-gradient(90deg, #E2E8F0, #F1F5F9, #E2E8F0); background-size: 200% 100%; animation: sk 1.2s linear infinite; }
+    @keyframes sk { to { background-position: -200% 0; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span id="mark"></span><span class="brandText"><span>Volunteer sign-up</span><small>VolunteerFlow</small></span></a>
+  </header>
+
+  <section class="hero"><div class="heroIn" id="heroIn"><div class="skel" style="max-width:520px;height:60px;background:rgba(255,255,255,.08);animation:none"></div></div></section>
+
+  <div class="wrap">
+    <main class="sheet" id="sheet"><div class="skel"></div></main>
+  </div>
+  <div class="bar" id="bar" hidden><div class="barIn"><div class="cnt" id="cnt"></div><button class="btn btn-accent" id="toForm" type="button">Continue</button></div></div>
+
+  <script>
+  (function () {
+    const $ = VF.$, el = VF.el;
+    $('mark').outerHTML = VF.mark;
+    const id = VF.params.get('id') || VF.params.get('e') || '';
+    const picks = {};  // "day|slot" -> true
+    let ev = null;
+    const check = '<svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+    function boot() {
+      if (VF.demo) VF.demoBanner();
+      if (!id) return fatal('This sign-up link is missing its event. Ask the organizer for the full link.');
+      VF.api('event', { eventId: id }).then(function (r) {
+        if (!r.ok) return fatal(r.message);
+        ev = r.event;
+        document.title = 'Sign up: ' + ev.name;
+        drawHero();
+        drawPicker();
+      });
+    }
+    function fatal(text) {
+      $('heroIn').textContent = '';
+      $('heroIn').appendChild(el('h1', { text: 'Sign-up' }));
+      $('sheet').textContent = '';
+      $('sheet').appendChild(el('div', { class: 'closed' }, el('h2', { text: 'We couldn\'t open this sign-up' }), el('p', { class: 'sub', text: text })));
+    }
+
+    function icon(path) { return el('span', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>' }).firstChild; }
+    function drawHero() {
+      const h = $('heroIn'); h.textContent = '';
+      h.appendChild(el('h1', { text: ev.name }));
+      if (ev.org) h.appendChild(el('div', { class: 'org', text: ev.org }));
+      if (ev.description) h.appendChild(el('p', { class: 'desc', text: ev.description }));
+      const f = el('div', { class: 'facts' });
+      const range = ev.days.length === 1 ? VF.dayLabel(ev.days[0], true) : VF.dayLabel(ev.days[0]) + ' to ' + VF.dayLabel(ev.days[ev.days.length - 1]) + ' (' + ev.days.length + ' days)';
+      f.appendChild(el('span', { class: 'fact' }, icon('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'), range));
+      if (ev.location) f.appendChild(el('span', { class: 'fact' }, icon('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'), ev.location));
+      h.appendChild(f);
+    }
+
+    const keyOf = (d, s) => d + '|' + s;
+    const count = () => Object.keys(picks).length;
+    function slotTime(s) { return s.start && s.end ? VF.hm(s.start) + ' to ' + VF.hm(s.end) : ''; }
+
+    function drawPicker() {
+      const sh = $('sheet'); sh.textContent = '';
+      if (!ev.signupOpen) {
+        sh.appendChild(el('div', { class: 'closed' }, el('h2', { text: 'Sign-ups are closed' }), el('p', { class: 'sub', text: 'The organizer isn\'t taking new volunteers right now.' })));
+        return;
+      }
+      const multi = ev.days.length > 1;
+      sh.appendChild(el('h2', { text: multi ? 'Pick the days and times you can help' : 'Pick the times you can help' }));
+      sh.appendChild(el('p', { class: 'sub', text: multi ? 'Choose as many as you like. You\'ll use one check-in code for every day.' : 'Choose one or more.' }));
+      const today = VF.todayIn(ev.tz);
+      const grid = el('div', { class: 'days' });
+      ev.days.forEach(function (d) {
+        const p = VF.dayParts(d);
+        const past = d < today;
+        const card = el('div', { class: 'day' }, el('div', { class: 'dayHead' }, el('span', { class: 'cal' }, el('small', { text: p.mon }), el('b', { text: String(p.day) })),
+          el('div', {}, el('div', { class: 'dn', text: VF.dayLabel(d, true).split(',')[0] }), el('div', { class: 'dc', text: past ? 'Already happened' : (d === today ? 'Today' : VF.dayLabel(d)) }))));
+        ev.slots.forEach(function (s) {
+          const left = s.left ? s.left[d] : null;
+          const full = left === 0;
+          const k = keyOf(d, s.id);
+          const btn = el('button', { class: 'slot', type: 'button', 'aria-pressed': String(!!picks[k]), disabled: full || past,
+            onclick: function () { if (picks[k]) delete picks[k]; else picks[k] = true; this.setAttribute('aria-pressed', String(!!picks[k])); updateBar(); } },
+            el('span', { class: 'box', html: check }),
+            el('span', {}, el('div', { class: 'sn', text: s.label }), el('div', { class: 'sl', text: [slotTime(s) !== s.label ? slotTime(s) : '', full ? 'Full' : (left != null ? VF.plural(left, 'spot') + ' left' : '')].filter(Boolean).join(', ') || 'Open' })));
+          card.appendChild(btn);
+        });
+        grid.appendChild(card);
+      });
+      sh.appendChild(grid);
+      if (multi && ev.slots.length) {
+        const q = el('div', { class: 'quick' });
+        ev.slots.forEach(function (s) {
+          q.appendChild(el('button', { class: 'btn btn-quiet sm', type: 'button', text: s.label + ' every day', onclick: function () {
+            ev.days.forEach(function (d) { const left = s.left ? s.left[d] : null; if (left !== 0 && d >= today) picks[keyOf(d, s.id)] = true; });
+            drawPicker(); updateBar();
+          } }));
+        });
+        sh.appendChild(q);
+      }
+      sh.appendChild(detailsForm());
+      updateBar();
+    }
+
+    function updateBar() {
+      const n = count();
+      $('bar').hidden = n === 0;
+      $('cnt').textContent = '';
+      $('cnt').append(VF.plural(n, 'shift') + ' picked', el('small', { text: new Set(Object.keys(picks).map(function (k) { return k.split('|')[0]; })).size + ' of ' + ev.days.length + (ev.days.length === 1 ? ' day' : ' days') }));
+    }
+    $('toForm').addEventListener('click', function () { const f = $('vName'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { f.focus({ preventScroll: true }); }, 350); } });
+
+    function detailsForm() {
+      const box = el('form', { class: 'details stack', id: 'details', novalidate: true });
+      box.appendChild(el('h2', { text: 'Your details' }));
+      box.appendChild(el('div', { class: 'grid2' },
+        el('div', {}, el('label', { class: 'label', for: 'vName', text: 'Your name' }), el('input', { class: 'field', id: 'vName', autocomplete: 'name', maxlength: '100' })),
+        el('div', {}, el('label', { class: 'label', for: 'vEmail', text: 'Email' }), el('input', { class: 'field', id: 'vEmail', type: 'email', autocomplete: 'email', maxlength: '200' }), el('div', { class: 'hint', text: 'Your check-in code is sent here. Signed up before? Use the same email to add more days.' }))));
+      if (ev.collectPhone) box.appendChild(el('div', { style: 'max-width:420px' }, el('label', { class: 'label', for: 'vPhone' }, 'Phone ', el('small', { text: 'optional' })), el('input', { class: 'field', id: 'vPhone', type: 'tel', autocomplete: 'tel', maxlength: '40' })));
+      ev.questions.forEach(function (q) {
+        box.appendChild(el('div', {}, el('label', { class: 'label', for: 'q_' + q.id }, q.label, q.required ? null : el('small', { text: ' optional' })), el('input', { class: 'field', id: 'q_' + q.id, maxlength: '500' })));
+      });
+      box.appendChild(el('input', { class: 'honey', id: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' }));
+      box.appendChild(el('div', { id: 'formMsg' }));
+      box.appendChild(el('button', { class: 'btn btn-accent lg block', id: 'send', type: 'submit', text: 'Sign me up' }));
+      box.addEventListener('submit', submit);
+      return box;
+    }
+
+    async function submit(e) {
+      e.preventDefault();
+      const msg = $('formMsg'); msg.textContent = '';
+      document.querySelectorAll('.field.bad').forEach(function (f) { f.classList.remove('bad'); });
+      const say = function (t, field) { msg.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: t }))); if (field) { field.classList.add('bad'); field.focus(); } };
+      if (!count()) { say(ev.days.length > 1 ? 'Pick at least one day and time first.' : 'Pick at least one time first.'); window.scrollTo({ top: $('sheet').offsetTop - 80, behavior: 'smooth' }); return; }
+      const name = $('vName').value.trim(), email = $('vEmail').value.trim();
+      if (!name) return say('Add your name.', $('vName'));
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Add a valid email. Your check-in code is sent there.', $('vEmail'));
+      const answers = {};
+      for (const q of ev.questions) { const v = $('q_' + q.id).value.trim(); if (q.required && !v) return say('Please answer: ' + q.label, $('q_' + q.id)); if (v) answers[q.id] = v; }
+      const btn = $('send'); VF.setLoading(btn, true);
+      const r = await VF.api('signup', { eventId: ev.id, website: $('website').value, volunteer: { name: name, email: email, phone: $('vPhone') ? $('vPhone').value : '', answers: answers },
+        picks: Object.keys(picks).map(function (k) { const p = k.split('|'); return { day: p[0], slot: p[1] }; }) }, 40000);
+      VF.setLoading(btn, false);
+      if (!r.ok) { say(r.message, r.field === 'name' ? $('vName') : r.field === 'email' ? $('vEmail') : (r.field && $('q_' + r.field)) || null); return; }
+      done(r, name, email);
+    }
+
+    function icsFor(list) {
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = (d, t) => d.replace(/-/g, '') + 'T' + t.replace(':', '') + '00';
+      const esc = (s) => String(s || '').replace(/[\\,;]/g, function (c) { return '\\' + c; }).replace(/\n/g, '\\n');
+      const now = new Date(); const dt = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + '00Z';
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VolunteerFlow//EN', 'CALSCALE:GREGORIAN'];
+      list.forEach(function (a, i) {
+        const s = ev.slots.find(function (x) { return x.id === a.slot; });
+        if (!s || !s.start || !s.end) return;
+        lines.push('BEGIN:VEVENT', 'UID:' + ev.id + '-' + a.day + '-' + a.slot + '-' + i + '@volunteerflow', 'DTSTAMP:' + dt,
+          'DTSTART;TZID=' + ev.tz + ':' + stamp(a.day, s.start), 'DTEND;TZID=' + ev.tz + ':' + stamp(a.day, s.end),
+          'SUMMARY:' + esc('Volunteering: ' + ev.name + ' (' + s.label + ')'), ev.location ? 'LOCATION:' + esc(ev.location) : '', 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      return lines.filter(Boolean).join('\r\n');
+    }
+
+    function done(r, name, email) {
+      Object.keys(picks).forEach(function (k) { delete picks[k]; });
+      $('bar').hidden = true;
+      const sh = $('sheet'); sh.textContent = '';
+      const box = el('div', { class: 'done' });
+      box.appendChild(el('div', { class: 'gateIcon', html: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>' }));
+      if (!r.added.length) {
+        box.appendChild(el('h2', { text: r.already.length ? 'You already have those shifts' : 'Those shifts just filled up' }));
+      } else {
+        box.appendChild(el('h2', { text: r.returning ? 'Added to your sign-up, ' + name.split(' ')[0] : 'You\'re signed up, ' + name.split(' ')[0] }));
+        box.appendChild(el('p', { class: 'sub', style: 'max-width:48ch;margin:8px auto 0', text: r.confirmed ? 'Your check-in code is on its way to ' + email + '. Use the same code every day you come.' : 'The organizer will confirm you soon. Then your check-in code is emailed to ' + email + '.' }));
+      }
+      const list = el('ul', { class: 'list' });
+      r.added.forEach(function (a) { list.appendChild(el('li', {}, a.label, el('span', { class: 'pill ' + (r.confirmed ? 'green' : 'blue'), text: r.confirmed ? 'Confirmed' : 'Requested' }))); });
+      r.already.forEach(function (a) { list.appendChild(el('li', {}, a.label, el('span', { class: 'pill', text: 'Already yours' }))); });
+      r.full.forEach(function (a) { list.appendChild(el('li', {}, a.label, el('span', { class: 'pill red', text: 'Full' }))); });
+      box.appendChild(list);
+      const btns = el('div', { style: 'display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px' });
+      const withTimes = r.added.filter(function (a) { const s = ev.slots.find(function (x) { return x.id === a.slot; }); return s && s.start && s.end; });
+      if (withTimes.length) btns.appendChild(el('button', { class: 'btn btn-quiet', type: 'button', text: 'Add to my calendar', onclick: function () {
+        const blob = new Blob([icsFor(withTimes)], { type: 'text/calendar' });
+        const a = el('a', { href: URL.createObjectURL(blob), download: ev.name.replace(/[^\w]+/g, '-').toLowerCase() + '.ics' });
+        document.body.appendChild(a); a.click(); a.remove();
+      } }));
+      btns.appendChild(el('button', { class: 'btn btn-accent', type: 'button', text: ev.days.length > 1 ? 'Pick more days' : 'Sign up someone else', onclick: function () {
+        VF.api('event', { eventId: ev.id }).then(function (x) { if (x.ok) { ev = x.event; drawPicker(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+      } }));
+      box.appendChild(btns);
+      sh.appendChild(box);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    if (VF.demo) { const s = document.createElement('script'); s.src = '/assets/demo.js'; s.onload = boot; document.head.appendChild(s); }
+    else boot();
+  })();
+  </script>
+</body>
+</html>

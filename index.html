@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F172A">
+  <title>VolunteerFlow: volunteer sign-up, check-in and hours for your event</title>
+  <meta name="description" content="Create a volunteer sign-up page, a check-in station and an organizer dashboard in a few minutes. One-day or multi-day events, one code per volunteer, hours emailed after you approve them.">
+  <meta property="og:title" content="VolunteerFlow">
+  <meta property="og:description" content="Volunteer sign-up, check-in and hours for one-day and multi-day events.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232563EB'/%3E%3Cpath d='M9 15.5l4.6 4.6L23 10.7' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/vf.css">
+  <script src="/config.js"></script>
+  <script src="/assets/vf.js"></script>
+  <style>
+    .topbar { background: rgba(15, 23, 42, .92); backdrop-filter: saturate(1.4) blur(10px); }
+    .nav { display: flex; align-items: center; gap: 4px; margin-left: 18px; }
+    .nav a { padding: 8px 12px; border-radius: 10px; font-size: 15px; font-weight: 600; opacity: .82; }
+    .nav a:hover { opacity: 1; background: rgba(255,255,255,.08); }
+    @media (max-width: 860px) { .nav { display: none; } }
+    .topbar .btn.sm { --edge: #1E3A8A; }
+
+    /* ---------- hero ---------- */
+    .hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 78% 30%, #1E3A8A 0%, #0F172A 55%), #0F172A; color: #fff; }
+    .hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(to bottom, transparent, rgba(2,6,23,.35)); pointer-events: none; }
+    .heroIn { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: 40px;
+      max-width: 1180px; margin: 0 auto; padding: clamp(48px, 8vw, 96px) clamp(20px, 4vw, 40px) clamp(64px, 9vw, 110px); }
+    @media (max-width: 920px) { .heroIn { grid-template-columns: 1fr; } }
+    .hero h1 { color: #fff; font-size: clamp(40px, 6.4vw, 74px); line-height: .98; letter-spacing: -.04em; max-width: 13ch; }
+    .hero h1 span { display: block; color: #93C5FD; }
+    .hero .lede { margin-top: 22px; color: #CBD5E1; font-size: clamp(18px, 2vw, 20px); max-width: 46ch; }
+    .ctaRow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 34px; }
+    .hero .btn-ghost { color: #fff; border-color: rgba(255,255,255,.28); }
+    .hero .btn-ghost:hover { background: rgba(255,255,255,.07); }
+    .demoLink { color: #BFDBFE; font-weight: 700; text-underline-offset: 4px; }
+    .proof { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 30px 0 0; padding: 0; list-style: none; color: #94A3B8; font-size: 15px; font-weight: 600; }
+    .proof li { display: flex; align-items: center; gap: 8px; }
+    .proof svg { width: 18px; height: 18px; color: #60A5FA; flex: none; }
+
+    /* ---------- the 3D badge scene ---------- */
+    .scene { position: relative; height: 540px; perspective: 1400px; }
+    @media (max-width: 920px) { .scene { height: 470px; margin-top: -10px; } }
+    .rig { position: absolute; left: 50%; top: -40px; width: 330px; margin-left: -165px; transform-style: preserve-3d; transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -14deg)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+    .strap { position: relative; width: 34px; height: 160px; margin: 0 auto; background: linear-gradient(90deg, #1D4ED8, #2563EB 40%, #3B82F6 60%, #1D4ED8); transform: translateZ(2px); box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset; }
+    .strap::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 500px; background: inherit; }
+    .strap::after { content: ""; position: absolute; left: 50%; bottom: -12px; width: 54px; height: 24px; margin-left: -27px; border-radius: 8px; background: linear-gradient(#E2E8F0, #94A3B8); box-shadow: 0 3px 0 #64748B, 0 8px 12px -4px rgba(0,0,0,.5); }
+    .tickets { position: absolute; top: 190px; left: 0; right: 0; height: 330px; transform-style: preserve-3d; }
+    .ticket { position: absolute; left: 50%; top: 0; width: 250px; height: 320px; margin-left: -125px; border-radius: 22px; padding: 18px 20px;
+      background: linear-gradient(160deg, #334155, #1E293B); color: #E2E8F0; box-shadow: 0 1px 0 rgba(255,255,255,.14) inset, 0 30px 50px -24px rgba(0,0,0,.7);
+      transform-origin: 50% 110%; }
+    .ticket b { display: block; font-size: 30px; line-height: 1; letter-spacing: -.03em; color: #fff; }
+    .ticket .tk { font-size: 13px; font-weight: 700; color: #94A3B8; }
+    .ticket .hrs { margin-top: 12px; font-size: 15px; font-weight: 700; color: #6EE7B7; }
+    .t1 { transform: translateZ(-90px) translateX(-150px) rotateZ(-15deg); }
+    .t3 { transform: translateZ(-90px) translateX(150px) rotateZ(15deg); text-align: right; }
+    .ticket { width: 230px; margin-left: -115px; }
+    .ticket .tkIn { max-width: 104px; }
+    .t3 .tkIn { margin-left: auto; }
+    .t3 .hrs { color: #93C5FD; }
+    .badge3d { position: absolute; left: 50%; top: 172px; width: 280px; margin-left: -140px; transform-style: preserve-3d; transform: translateZ(40px); animation: sway 7s ease-in-out infinite; transform-origin: 50% -10px; }
+    @keyframes sway { 0%, 100% { transform: translateZ(40px) rotateZ(-1.6deg); } 50% { transform: translateZ(40px) rotateZ(1.6deg); } }
+    .badgeFace { position: relative; overflow: hidden; border-radius: 26px; background: #fff; color: var(--ink);
+      box-shadow: 0 1px 0 #fff inset, 0 2px 0 #E2E8F0, 0 4px 0 #CBD5E1, 0 6px 0 #94A3B8, 0 50px 70px -26px rgba(2,6,23,.85); }
+    .badgeTop { position: relative; padding: 40px 22px 18px; background: linear-gradient(160deg, #1E293B, #0F172A); color: #fff; }
+    .badgeTop::before { content: ""; position: absolute; top: 15px; left: 50%; width: 56px; height: 12px; margin-left: -28px; border-radius: 6px; background: #0B1120; box-shadow: inset 0 2px 3px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.08); }
+    .badgeTop .kind { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #BFDBFE; }
+    .badgeTop .kind::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #60A5FA; box-shadow: 0 0 10px #60A5FA; }
+    .stampOk { position: absolute; right: 18px; top: 28px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #059669; box-shadow: 0 3px 0 #064E3B, 0 10px 16px -6px rgba(5,150,105,.8); }
+    .stampOk svg { width: 26px; height: 26px; }
+    .badgeBody { padding: 20px 22px 24px; }
+    .badgeBody .nm { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.035em; color: var(--navy); }
+    .badgeBody .sl { margin-top: 10px; color: var(--ink-2); font-weight: 600; }
+    .badgeBody .cd { display: inline-block; margin-top: 16px; padding: 6px 12px; border-radius: 10px; background: var(--canvas); box-shadow: 0 2px 3px rgba(15,23,42,.08) inset; font: 600 22px/1.2 var(--mono); letter-spacing: .12em; color: var(--navy); }
+    .floatCard { position: absolute; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.96); color: var(--ink); box-shadow: 0 30px 50px -22px rgba(2,6,23,.7), 0 1px 0 #fff inset; transform-style: preserve-3d; }
+    .fc1 { right: -78px; top: 452px; width: 214px; transform: translateZ(110px); }
+    .fc2 { left: -118px; top: 34px; width: 186px; transform: translateZ(70px); }
+    @media (max-width: 520px) { .fc1 { left: -6px; } .fc2 { right: -6px; } .rig { transform: scale(.86) rotateX(6deg) rotateY(-10deg); } }
+    .floatCard .k { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+    .floatCard .v { margin-top: 2px; font-size: 26px; font-weight: 800; letter-spacing: -.03em; color: var(--navy); }
+    .floatCard .v small { font-size: 15px; color: var(--accent); font-weight: 800; }
+    .bars { display: flex; align-items: flex-end; gap: 6px; height: 38px; margin-top: 8px; }
+    .bars i { flex: 1; border-radius: 5px 5px 2px 2px; background: linear-gradient(#60A5FA, #2563EB); box-shadow: 0 2px 0 #1E40AF; }
+    .shadowFloor { position: absolute; left: 50%; bottom: 0; width: 360px; height: 60px; margin-left: -180px; border-radius: 50%; background: radial-gradient(closest-side, rgba(2,6,23,.6), transparent); filter: blur(6px); }
+
+    /* ---------- sections ---------- */
+    section.band { padding: clamp(64px, 9vw, 110px) clamp(20px, 4vw, 40px); }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .secHead { max-width: 640px; }
+    .secHead .lede { margin-top: 14px; }
+
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 44px 0 0; padding: 0; list-style: none; counter-reset: s; perspective: 1200px; }
+    @media (max-width: 960px) { .steps { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+    .steps li { position: relative; padding: 26px 22px 24px; border-radius: var(--r-l); background: var(--surface); box-shadow: var(--lift-2); transform: rotateX(8deg); transform-origin: 50% 100%; }
+    .steps li::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 18px; border-radius: 14px;
+      background: var(--navy); color: #fff; font-weight: 800; font-size: 19px; box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 4px 0 #020617; }
+    .steps li:nth-child(1)::before { background: var(--accent); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 4px 0 var(--accent-edge); }
+    .steps h3 { margin-bottom: 8px; }
+    .steps p { color: var(--ink-2); font-size: 16px; }
+
+    .multi { background: var(--surface); }
+    .multi .lede { margin-top: 14px; }
+    .multiIn > * { min-width: 0; }
+    .multiIn { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+    @media (max-width: 920px) { .multiIn { grid-template-columns: 1fr; } }
+    .ticks { margin: 26px 0 0; padding: 0; list-style: none; }
+    .ticks li { position: relative; padding: 0 0 0 36px; margin-top: 16px; color: var(--ink-2); }
+    .ticks li b { color: var(--navy); }
+    .ticks li::before { content: ""; position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 8px; background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 16px no-repeat; }
+    .ledgerWrap { perspective: 1400px; }
+    .ledger { padding: 24px; border-radius: var(--r-xl); background: var(--canvas); box-shadow: var(--lift-3); transform: rotateY(-12deg) rotateX(6deg); transform-style: preserve-3d; }
+    .lgHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lgHead .who { font-size: 22px; font-weight: 800; color: var(--navy); letter-spacing: -.02em; }
+    .lgHead .code { padding: 4px 10px; border-radius: 9px; background: var(--surface); box-shadow: var(--lift-1); font-size: 15px; }
+    .lgRow { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 14px; margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--lift-1); transform: translateZ(calc(var(--z) * 1px)); }
+    .lgDay { text-align: center; line-height: 1; padding: 8px 0; border-radius: 12px; background: var(--navy); color: #fff; box-shadow: 0 3px 0 #020617; }
+    .lgDay small { display: block; font-size: 11.5px; font-weight: 700; opacity: .7; }
+    .lgDay b { font-size: 22px; font-weight: 800; }
+    .lgRow .slt { font-weight: 700; color: var(--navy); }
+    .lgRow .tm { font-size: 14px; color: var(--ink-3); }
+    .lgTotal { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; padding: 14px 6px 0; border-top: 2px dashed var(--line-2); font-weight: 700; color: var(--ink-2); }
+    .lgTotal b { font-size: 30px; letter-spacing: -.03em; color: var(--accent); }
+
+    .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 40px; margin-top: 48px; }
+    @media (max-width: 900px) { .feat { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .feat { grid-template-columns: 1fr; } }
+    .feat > div { display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: start; }
+    .ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: linear-gradient(160deg, #fff, #E2E8F0); box-shadow: 0 1px 0 #fff inset, 0 3px 0 #CBD5E1, 0 10px 16px -8px rgba(15,23,42,.3); color: var(--accent); }
+    .ico svg { width: 24px; height: 24px; }
+    .feat h3 { font-size: 18px; margin: 2px 0 4px; }
+    .feat p { color: var(--ink-2); font-size: 15.5px; }
+
+    .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 44px; }
+    @media (max-width: 860px) { .ways { grid-template-columns: 1fr; } }
+    .way { display: flex; flex-direction: column; padding: clamp(26px, 4vw, 40px); border-radius: var(--r-xl); }
+    .way.diy { background: var(--surface); box-shadow: var(--lift-3); }
+    .way.done { background: linear-gradient(160deg, #1E293B, #0F172A); color: #CBD5E1; box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 40px 70px -28px rgba(15,23,42,.7); }
+    .way.done h3 { color: #fff; }
+    .way h3 { font-size: clamp(24px, 3vw, 30px); letter-spacing: -.025em; }
+    .way .time { margin-top: 8px; font-weight: 700; color: var(--accent); }
+    .way.done .time { color: #93C5FD; }
+    .way ul { flex: 1; margin: 22px 0 28px; padding: 0 0 0 20px; }
+    .way li { margin-top: 9px; }
+    .way.done .btn-quiet { --face: #fff; }
+
+    .book { background: var(--navy); color: #CBD5E1; }
+    .bookIn { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(30px, 5vw, 70px); align-items: start; }
+    @media (max-width: 900px) { .bookIn { grid-template-columns: 1fr; } }
+    .book h2 { color: #fff; }
+    .book .lede { color: #CBD5E1; margin-top: 14px; }
+    .bookForm { padding: clamp(22px, 3vw, 32px); border-radius: var(--r-xl); background: var(--surface); color: var(--ink); box-shadow: 0 50px 80px -30px rgba(0,0,0,.7); }
+    .bookPoints { margin: 26px 0 0; padding: 0; list-style: none; }
+    .bookPoints li { display: flex; gap: 12px; margin-top: 14px; }
+    .bookPoints li::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 8px; border-radius: 3px; background: #60A5FA; box-shadow: 0 0 12px #60A5FA; }
+    .done-msg { text-align: center; padding: 20px 6px; }
+    .done-msg h3 { font-size: 26px; margin: 14px 0 8px; }
+
+    .priceTag { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; padding: 16px 18px; border-radius: 18px; background: var(--accent-soft); color: var(--accent-edge); font-weight: 600; }
+    .priceTag b { flex: none; font-size: 40px; font-weight: 800; letter-spacing: -.03em; color: var(--accent); line-height: 1; }
+    .fh { margin-top: 26px !important; padding-top: 18px; border-top: 1px solid var(--line); font-size: 19px; }
+    .stack > .fh:first-child { margin-top: 0 !important; padding-top: 0; border-top: 0; }
+    .optGroup { display: grid; gap: 10px; }
+    .faq { max-width: 820px; }
+    .faq details { margin-top: 12px; border-radius: 18px; background: var(--surface); box-shadow: var(--lift-1); }
+    .faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 22px; font-weight: 700; font-size: 18px; color: var(--navy); cursor: pointer; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--canvas); color: var(--accent); font-size: 22px; font-weight: 800; transition: transform .2s; }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { padding: 0 22px 20px; color: var(--ink-2); }
+
+    footer { padding: 40px clamp(20px, 4vw, 40px) calc(40px + var(--safe-b)); background: #020617; color: #94A3B8; font-size: 15px; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+    footer a { color: #BFDBFE; }
+
+    @media (max-width: 920px) { .ledger { transform: none; } }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 42px; }
+      #demoTop { display: none; }
+      .scene { height: 420px; margin: 0 -10px; }
+      .rig { left: 50%; transform: scale(.78) !important; transform-origin: 50% 0; }
+      .strap::before { display: none; }
+      .strap { height: 90px; }
+      .tickets { top: 120px; }
+      .badge3d { top: 102px; }
+      .scene { margin-top: 24px; height: 360px; }
+      .fc1, .fc2 { display: none; }
+      .t1 { transform: translateZ(-90px) translateX(-92px) rotateZ(-12deg); }
+      .t3 { transform: translateZ(-90px) translateX(92px) rotateZ(12deg); }
+      .shadowFloor { width: 260px; margin-left: -130px; }
+      .way { padding: 24px 20px; }
+      .bookForm { padding: 20px 16px; }
+      .priceTag { flex-direction: column; align-items: flex-start; gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .badge3d { animation: none; } .rig { transition: none; } }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="/"><span id="mark"></span>VolunteerFlow</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#multi">Multi-day</a>
+      <a href="#features">Features</a>
+      <a href="#book">Book a build</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="barBtn" id="demoTop" href="/organizer/?e=demo&amp;demo=1">Live demo</a>
+    <a class="btn btn-accent sm" href="/start/">Create my event</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="heroIn">
+        <div>
+          <h1>Volunteers, sorted. <span>From sign-up to signed hours.</span></h1>
+          <p class="lede">Answer a few questions and get a sign-up page, a check-in station and an organizer dashboard for your event. One day or every weekend this season.</p>
+          <div class="ctaRow">
+            <a class="btn btn-accent lg" href="/start/">Create my event</a>
+            <a class="btn btn-ghost lg" href="#book"><span>Have <span class="ownerName">Rutvik</span> build it</span></a>
+          </div>
+          <p style="margin-top:18px"><a class="demoLink" href="/organizer/?e=demo&amp;demo=1">Or try the live demo with sample volunteers</a></p>
+          <ul class="proof">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No accounts for volunteers</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>One code for every day</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Hours emailed after you approve</li>
+          </ul>
+        </div>
+
+        <div class="scene" id="scene" aria-hidden="true">
+          <div class="rig" id="rig">
+            <div class="strap"></div>
+            <div class="tickets">
+              <div class="ticket t1"><div class="tkIn"><span class="tk">Day 1</span><b>Fri</b><div class="hrs">3.5 hrs logged</div></div></div>
+              <div class="ticket t3"><div class="tkIn"><span class="tk">Day 3</span><b>Sun</b><div class="hrs">Booked</div></div></div>
+            </div>
+            <div class="badge3d">
+              <div class="badgeFace">
+                <div class="badgeTop"><div class="kind">Volunteer, day 2 of 3</div>
+                  <div class="stampOk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></div>
+                </div>
+                <div class="badgeBody">
+                  <div class="nm">Ada Lovelace</div>
+                  <div class="sl">Saturday morning, 8 AM to noon</div>
+                  <div class="cd">V4821</div>
+                </div>
+              </div>
+            </div>
+            <div class="floatCard fc2"><div class="k">Checked in now</div><div class="v">14 <small>of 18</small></div><div class="bars"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:92%"></i><i style="height:78%"></i></div></div>
+            <div class="floatCard fc1"><div class="k">Ada's hours this event</div><div class="v">7.5 <small>hours, 2 days</small></div></div>
+          </div>
+          <div class="shadowFloor"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="how">
+      <div class="wrap">
+        <div class="secHead">
+          <h2>Set up before your coffee cools</h2>
+          <p class="lede">You answer the questions. VolunteerFlow builds the sign-up form, the check-in desk and the hours paperwork.</p>
+        </div>
+        <ol class="steps">
+          <li><h3>Describe your event</h3><p>Name, dates, time slots and how many people each slot needs. Add a question or two, like T-shirt size.</p></li>
+          <li><h3>Share one link</h3><p>Volunteers pick their days and slots on your sign-up page. Print the QR code for flyers.</p></li>
+          <li><h3>Check in at the door</h3><p>Volunteers give their code on a phone or tablet at the entrance. Forgot it? Search by name.</p></li>
+          <li><h3>Approve the hours</h3><p>Review each shift, round up if you like, and approve. Everyone gets an email record of their hours.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band multi" id="multi">
+      <div class="wrap multiIn">
+        <div>
+          <h2>Built for events that last more than a day</h2>
+          <p class="lede">A three-day festival. Every Saturday and Sunday for six weeks. Volunteers come back, and their earlier hours stay exactly as they were.</p>
+          <ul class="ticks">
+            <li><b>Pick any dates.</b> One day, back-to-back days, or a weekly pattern like weekends only.</li>
+            <li><b>One volunteer, one code.</b> The same code works every day they come.</li>
+            <li><b>Each day is its own shift.</b> Checking in on Sunday adds Sunday's hours. Saturday's hours never change.</li>
+            <li><b>Add days later.</b> Extend the event by another weekend and returning volunteers can sign up again.</li>
+          </ul>
+        </div>
+        <div class="ledgerWrap" aria-label="Example: one volunteer's shifts across three days">
+          <div class="ledger">
+            <div class="lgHead"><span class="who">Marcus Chen</span><span class="code">V3307</span></div>
+            <div class="lgRow" style="--z:10"><div class="lgDay"><small>Sat</small><b>6</b></div><div><div class="slt">Afternoon</div><div class="tm">12:05 PM to 4:11 PM</div></div><span class="pill plain">4.1 h emailed</span></div>
+            <div class="lgRow" style="--z:24"><div class="lgDay"><small>Sun</small><b>7</b></div><div><div class="slt">Morning</div><div class="tm">7:58 AM to 12:02 PM</div></div><span class="pill green">4.07 h</span></div>
+            <div class="lgRow" style="--z:38"><div class="lgDay" style="background:var(--accent);box-shadow:0 3px 0 var(--accent-edge)"><small>Sat</small><b>13</b></div><div><div class="slt">Afternoon</div><div class="tm">Checked in at 12:01 PM</div></div><span class="pill blue">On shift</span></div>
+            <div class="lgTotal"><span>Total so far</span><b>8.17 hours</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="features">
+      <div class="wrap">
+        <div class="secHead"><h2>Everything the volunteer lead needs on the day</h2></div>
+        <div class="feat">
+          <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><div><h3>Spots per slot</h3><p>Set how many people each slot needs. The sign-up page shows spots left and stops at full.</p></div></div>
+          <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><h3>Confirm or auto-confirm</h3><p>Review each sign-up yourself, or let the system confirm and email codes right away.</p></div></div>
+          <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span><div><h3>Search by name</h3><p>No code? The station finds confirmed volunteers by a few letters of their name.</p></div></div>
+          <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div><h3>Hour caps</h3><p>Cap a shift at, say, 3.5 hours. Anyone who forgets to check out is checked out at the cap.</p></div></div>
+          <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10M7 15l5 5 5-5M5 4h14"/></svg></span><div><h3>Round up and fix times</h3><p>Round hours to the next quarter or half hour, or correct a forgotten check-out, before anything is emailed.</p></div></div>
+          <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg></span><div><h3>Hours records by email</h3><p>Each approved shift is emailed with times and a running total. Managers get a full report in one click.</p></div></div>
+          <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></span><div><h3>QR code and calendar</h3><p>Print a QR code for your flyer. Volunteers can add their shifts to their calendar after signing up.</p></div></div>
+          <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></span><div><h3>Spreadsheet export</h3><p>Download every shift as a CSV for your school or club records.</p></div></div>
+          <div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><h3>Separate passcodes</h3><p>The door team gets the station passcode. Only the organizer can confirm people and approve hours.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" style="padding-top:0">
+      <div class="wrap">
+        <div class="secHead"><h2>Two ways to get started</h2></div>
+        <div class="ways">
+          <div class="way diy">
+            <h3>Do it yourself</h3>
+            <p class="time">About 5 minutes, live right away</p>
+            <ul>
+              <li>Answer a few questions about your event</li>
+              <li>Get your sign-up, station and organizer links instantly</li>
+              <li>Passcodes are emailed to you</li>
+              <li>Change dates, slots and rules any time</li>
+            </ul>
+            <a class="btn btn-accent lg" href="/start/">Create my event</a>
+          </div>
+          <div class="way done">
+            <h3>Have <span class="ownerName">Rutvik</span> build it</h3>
+            <p class="time"><span class="priceInline">$3</span> per event. Tell us about it and we'll reply by email.</p>
+            <ul>
+              <li>Set up for you, including tricky schedules</li>
+              <li>Help bringing in an existing Google Form or volunteer list</li>
+              <li>A dry run together before the big day</li>
+              <li>Someone to email if anything goes wrong</li>
+            </ul>
+            <a class="btn btn-quiet lg" href="#book">Request a build</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band book" id="book">
+      <div class="wrap bookIn">
+        <div>
+          <h2>Have <span class="ownerName">Rutvik</span> build your event</h2>
+          <p class="lede">Answer the same questions as the do-it-yourself setup, plus anything special. It's <span class="priceInline">$3</span> per event, and you'll get a reply by email before paying anything.</p>
+          <ul class="bookPoints">
+            <li>Good for big or unusual schedules, like rotating roles or many locations.</li>
+            <li>Mention any form or spreadsheet you already use. It can usually be brought over.</li>
+            <li><span>Prefer email? <a id="mailLink" href="mailto:rutvikdeshpande11@gmail.com" style="color:#BFDBFE">Write directly</a>.</span></li>
+          </ul>
+        </div>
+        <div class="bookForm" id="bookForm">
+          <div class="priceTag"><b class="priceAmt">$3</b><span>per event, built for you. You pay after we've confirmed the details together.</span></div>
+          <form id="booking" novalidate>
+            <div class="stack">
+              <h3 class="fh">About you</h3>
+              <div class="grid2">
+                <div><label class="label" for="bName">Your name</label><input class="field" id="bName" autocomplete="name" maxlength="80"></div>
+                <div><label class="label" for="bEmail">Email</label><input class="field" id="bEmail" type="email" autocomplete="email" maxlength="200"></div>
+              </div>
+              <div><label class="label" for="bOrg">Organization <small>optional</small></label><input class="field" id="bOrg" autocomplete="organization" maxlength="120" placeholder="Club, school, nonprofit..."></div>
+
+              <h3 class="fh">Your event</h3>
+              <div><label class="label" for="bEvent">Event name</label><input class="field" id="bEvent" maxlength="120" placeholder="e.g. Spring Food Drive"></div>
+              <div><label class="label" for="bLoc">Where is it? <small>optional</small></label><input class="field" id="bLoc" maxlength="160" placeholder="e.g. Riverside Community Center, 12 Oak St"></div>
+              <div><label class="label" for="bDesc">What will volunteers do? <small>optional</small></label><textarea class="field" id="bDesc" maxlength="600" placeholder="What to wear, what to bring, who to ask for"></textarea></div>
+
+              <h3 class="fh">When</h3>
+              <label class="check"><input type="checkbox" id="bMulti"><span>The event runs over more than one day<small>Volunteers may come back on different days</small></span></label>
+              <div><label class="label" for="bDates">Event dates</label><input class="field" id="bDates" maxlength="400" placeholder="e.g. Dec 5 to 7, or every Saturday and Sunday in March"></div>
+              <div class="grid2">
+                <div><label class="label" for="bVols">About how many volunteers? <small>optional</small></label><input class="field" id="bVols" inputmode="numeric" maxlength="40" placeholder="e.g. 40"></div>
+                <div><label class="label" for="bTz">Time zone</label><select class="field" id="bTz"></select></div>
+              </div>
+
+              <h3 class="fh">Time slots</h3>
+              <div><label class="label" for="bSlots">Slots and spots <small>one per line</small></label><textarea class="field" id="bSlots" maxlength="800" placeholder="8 AM to 12 PM, 10 people&#10;12 PM to 4 PM, 10 people"></textarea><div class="hint">The same slots repeat on every day unless you say otherwise below.</div></div>
+
+              <h3 class="fh">Sign-up form</h3>
+              <label class="check"><input type="checkbox" id="bPhone"><span>Ask volunteers for a phone number<small>Name and email are always asked</small></span></label>
+              <div><label class="label" for="bQs">Other questions to ask <small>optional, one per line</small></label><textarea class="field" id="bQs" maxlength="800" placeholder="T-shirt size (required)&#10;Anything we should know?"></textarea></div>
+
+              <h3 class="fh">Rules</h3>
+              <div class="optGroup">
+                <label class="check"><input type="radio" name="bConfirm" value="review" checked><span>I review each sign-up first<small>You confirm people, then their code is emailed</small></span></label>
+                <label class="check"><input type="radio" name="bConfirm" value="auto"><span>Confirm sign-ups automatically<small>Codes are emailed as soon as people sign up</small></span></label>
+              </div>
+              <div><label class="label" for="bCap">Cap each shift at <small>optional, hours</small></label><input class="field" id="bCap" type="number" min="0.5" max="24" step="0.25" placeholder="No cap" style="max-width:200px"></div>
+              <label class="check"><input type="checkbox" id="bReturn" checked><span>Check-in desk can add today for returning volunteers</span></label>
+              <label class="check"><input type="checkbox" id="bWalk" checked><span>Check-in desk can add walk-in volunteers</span></label>
+
+              <h3 class="fh">What should we know?</h3>
+              <div><label class="label" for="bDetails">Anything else about your event</label><textarea class="field" id="bDetails" maxlength="2000" placeholder="Roles, different hours on some days, a form or spreadsheet you already use, deadlines"></textarea></div>
+              <input class="honey" id="bWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <div id="bMsg"></div>
+              <button class="btn btn-accent lg block" id="bSend" type="submit">Send request</button>
+              <p class="hint" style="text-align:center">No payment now. You'll get a reply by email first.</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap"><div class="faq">
+        <h2>Questions</h2>
+        <details><summary>How much does it cost?</summary><p>Setting up your event yourself costs nothing. If you'd like <span class="ownerName">Rutvik</span> to build it for you, it's <span class="priceInline">$3</span> per event, paid after the details are agreed.</p></details>
+        <details><summary>Do volunteers need an account or an app?</summary><p>No. They open your sign-up link, pick their days and slots, and get a check-in code by email. At the event they just say their code.</p></details>
+        <details><summary>What happens when someone volunteers on more than one day?</summary><p>They keep one code. Each day is tracked as its own shift with its own check-in, check-out and hours, so coming back on a new day never changes the hours from an earlier day. If someone shows up on a day they didn't sign up for, the check-in station can add that day for them.</p></details>
+        <details><summary>What information is stored?</summary><p>Names, emails, any questions you add, chosen slots, and check-in and check-out times. It's used only to run your event, and it can be deleted when you're done.</p></details>
+        <details><summary>Who can see the volunteer list?</summary><p>Only someone with the organizer passcode. The check-in station shows a volunteer's name and their shifts after their code is typed in, and nothing else.</p></details>
+        <details><summary>How do volunteers get their hours?</summary><p>After their shift you review the hours on the organizer page and tap Approve. They get an email with the day, slot, check-in and check-out times and hours, plus their running total for the event.</p></details>
+      </div></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>VolunteerFlow</span>
+      <span>Questions? <a id="footMail" href="mailto:rutvikdeshpande11@gmail.com">rutvikdeshpande11@gmail.com</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const $ = VF.$;
+      $('mark').outerHTML = VF.mark;
+      const owner = VF.cfg.OWNER_NAME || 'us';
+      document.querySelectorAll('.ownerName').forEach(function (n) { n.textContent = owner; });
+      if (VF.cfg.CONTACT_EMAIL) {
+        ['mailLink', 'footMail'].forEach(function (id) { $(id).href = 'mailto:' + VF.cfg.CONTACT_EMAIL; });
+        $('footMail').textContent = VF.cfg.CONTACT_EMAIL;
+      }
+
+      // The 3D badge leans toward the pointer.
+      const scene = $('scene'), rig = $('rig');
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!still && window.matchMedia('(pointer: fine)').matches) {
+        let raf = 0;
+        window.addEventListener('pointermove', function (e) {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(function () {
+            const r = scene.getBoundingClientRect();
+            const x = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
+            const y = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
+            rig.style.setProperty('--ry', (-14 + x * 26).toFixed(2) + 'deg');
+            rig.style.setProperty('--rx', (6 - y * 14).toFixed(2) + 'deg');
+          });
+        });
+      }
+
+      // Booking request: the same questions as the do-it-yourself wizard, plus what we should know.
+      const PRICE = VF.cfg.PRICE || '$3';
+      document.querySelectorAll('.priceAmt, .priceInline').forEach(function (n) { n.textContent = PRICE; });
+      const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      let zones = [TZ]; try { if (Intl.supportedValuesOf) zones = Intl.supportedValuesOf('timeZone'); } catch (e) { /* old browser */ }
+      if (zones.indexOf(TZ) === -1) zones.unshift(TZ);
+      zones.forEach(function (z) { $('bTz').appendChild(VF.el('option', { value: z, text: z.replace(/_/g, ' '), selected: z === TZ })); });
+      const form = $('booking');
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const btn = $('bSend'); const msg = $('bMsg');
+        msg.textContent = '';
+        form.querySelectorAll('.bad').forEach(function (n) { n.classList.remove('bad'); });
+        const v = function (id) { return $(id).value.trim(); };
+        const auto = form.querySelector('input[name="bConfirm"]:checked').value === 'auto';
+        const booking = { name: v('bName'), email: v('bEmail'), org: v('bOrg'), eventName: v('bEvent'), location: v('bLoc'), description: v('bDesc'),
+          multiDay: $('bMulti').checked, dates: v('bDates'), volunteers: v('bVols'), tz: $('bTz').value, slots: v('bSlots'),
+          questions: ($('bPhone').checked ? 'Ask for phone number\n' : '') + v('bQs'),
+          rules: [auto ? 'Confirm automatically' : 'Review each sign-up', v('bCap') ? 'Cap ' + v('bCap') + ' hours per shift' : 'No hours cap',
+            'Desk adds returning volunteers: ' + ($('bReturn').checked ? 'yes' : 'no'), 'Desk adds walk-ins: ' + ($('bWalk').checked ? 'yes' : 'no')].join('; '),
+          details: v('bDetails') };
+        const need = [['bName', 'name', 'Add your name.'], ['bEmail', 'email', 'Add a valid email so we can reply.'], ['bEvent', 'eventName', 'Give the event a name.'],
+          ['bDates', 'dates', 'Add the event dates.'], ['bSlots', 'slots', 'List the time slots you need.'], ['bDetails', 'details', 'Tell us what we should know.']];
+        const fail = function (id, text) { $(id).classList.add('bad'); $(id).focus(); msg.appendChild(VF.el('div', { class: 'msg err' }, VF.el('span', { class: 't', text: text }))); };
+        for (let i = 0; i < need.length; i++) {
+          const n = need[i];
+          if (n[1] === 'email' ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(booking.email) : !booking[n[1]]) { fail(n[0], n[2]); return; }
+        }
+        VF.setLoading(btn, true);
+        let r;
+        if (!VF.configured && !VF.demo) {
+          r = { ok: false, message: 'Online booking is not connected yet. Email ' + (VF.cfg.CONTACT_EMAIL || 'us') + ' instead.' };
+        } else {
+          if (VF.demo && !window.VFDemo) await new Promise(function (ok) { const s = document.createElement('script'); s.src = '/assets/demo.js'; s.onload = ok; document.head.appendChild(s); });
+          r = await VF.api('bookRequest', { booking: booking, website: $('bWebsite').value });
+        }
+        VF.setLoading(btn, false);
+        if (!r.ok) {
+          const map = { name: 'bName', email: 'bEmail', eventName: 'bEvent', dates: 'bDates', slots: 'bSlots', details: 'bDetails' };
+          if (r.field && map[r.field]) fail(map[r.field], r.message); else msg.appendChild(VF.el('div', { class: 'msg err' }, VF.el('span', { class: 't', text: r.message })));
+          return;
+        }
+        const pay = VF.cfg.PAY_LINK;
+        $('bookForm').textContent = '';
+        $('bookForm').appendChild(VF.el('div', { class: 'done-msg' },
+          VF.el('div', { class: 'gateIcon', style: 'background:linear-gradient(160deg,#10B981,#059669);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 6px 0 #064E3B,0 30px 40px -18px rgba(5,150,105,.6)', html: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>' }),
+          VF.el('h3', { text: 'Request sent' }),
+          VF.el('p', { class: 'muted', text: owner + ' will reply to ' + booking.email + ' to go over the details. The build is ' + PRICE + ', paid once your event is set.' }),
+          pay ? VF.el('p', { style: 'margin-top:18px' }, VF.el('a', { class: 'btn btn-accent', href: pay, target: '_blank', rel: 'noopener', text: 'Pay ' + PRICE + ' now' })) : null,
+          VF.el('p', { style: 'margin-top:14px' }, VF.el('a', { class: 'btn btn-quiet', href: '/organizer/?e=demo&demo=1', text: 'Open the live demo' }))));
+      });
+    })();
+  </script>
+</body>
+</html>

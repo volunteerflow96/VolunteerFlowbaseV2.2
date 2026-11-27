@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0F172A">
+  <title>Organizer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232563EB'/%3E%3Cpath d='M9 15.5l4.6 4.6L23 10.7' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/vf.css">
+  <script src="/config.js"></script>
+  <script src="/assets/vf.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+  <style>
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px clamp(14px, 3vw, 28px) calc(70px + var(--safe-b)); }
+    .updated { font-size: 13px; color: rgba(255,255,255,.65); }
+    @media (max-width: 640px) { .updated, .barBtn .lbl { display: none; } }
+    #notice:empty { display: none; }
+    #notice { margin-bottom: 16px; }
+
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; perspective: 1200px; }
+    @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } .stat:last-child { grid-column: span 2; } }
+    .stat { padding: 16px 18px; border-radius: 20px; background: var(--surface); box-shadow: var(--lift-2); transform: rotateX(10deg); transform-origin: 50% 100%; }
+    .stat b { display: block; font-size: clamp(28px, 4vw, 38px); line-height: 1; font-weight: 800; letter-spacing: -.035em; color: var(--navy); }
+    .stat span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 14px; font-weight: 700; }
+    .stat.hot { background: linear-gradient(160deg, #3B82F6, var(--accent)); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 4px 0 var(--accent-edge), 0 24px 40px -18px var(--accent-glow); }
+    .stat.hot b, .stat.hot span { color: #fff; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 24px 0 14px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; flex: 1 1 100%; padding: 2px 2px 6px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px; border: 0; border-radius: 14px; background: var(--surface); color: var(--ink-2); font-weight: 700; font-size: 15.5px; box-shadow: 0 1px 0 #fff inset, 0 3px 0 var(--line-2); }
+    .tab i { font-style: normal; min-width: 24px; padding: 1px 7px; border-radius: 999px; background: var(--canvas); font-size: 13px; text-align: center; }
+    .tab[aria-selected="true"] { background: var(--navy); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, 0 3px 0 #020617; }
+    .tab[aria-selected="true"] i { background: var(--accent); color: #fff; }
+    .daySel { flex: 0 1 230px; min-height: 46px; }
+    .search { flex: 1 1 220px; min-height: 46px; }
+
+    .bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; padding: 14px 16px; border-radius: 18px; background: var(--accent-soft); color: var(--accent-edge); }
+    .bulk .txt { flex: 1 1 220px; font-weight: 700; }
+    .bulk .txt small { display: block; font-weight: 500; opacity: .85; font-size: 14px; }
+
+    .list { display: grid; gap: 10px; }
+    .row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr) auto; gap: 12px 20px; align-items: center; padding: 14px 16px; border-radius: 18px; background: var(--surface); box-shadow: var(--lift-1); }
+    @media (max-width: 760px) { .row { grid-template-columns: 1fr; } .end { justify-content: flex-start !important; } }
+    .nm { font-size: 18px; font-weight: 800; color: var(--navy); letter-spacing: -.01em; overflow-wrap: anywhere; }
+    .em { font-size: 14px; color: var(--ink-3); overflow-wrap: anywhere; }
+    .ans { margin-top: 4px; font-size: 13.5px; color: var(--ink-2); }
+    .when { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .cal { flex: none; width: 50px; border-radius: 13px; overflow: hidden; text-align: center; background: var(--surface); box-shadow: 0 1px 0 #fff inset, 0 3px 0 var(--line-2), 0 8px 14px -8px rgba(15,23,42,.35); }
+    .cal small { display: block; padding: 2px 0; background: var(--navy); color: #fff; font-size: 11px; font-weight: 800; }
+    .cal b { display: block; padding: 1px 0 4px; font-size: 19px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .cal.today small { background: var(--accent); }
+    .when .sl { font-weight: 700; color: var(--navy); }
+    .when .tm { font-size: 14px; color: var(--ink-3); }
+    .when .tm b { color: var(--navy); }
+    .moves { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+    .moves select { flex: 1 1 130px; min-height: 44px; padding-top: 8px; padding-bottom: 8px; font-size: 15px; }
+    .end { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+    .codeTag { padding: 3px 9px; border-radius: 8px; background: var(--canvas); font: 600 14px/1.4 var(--mono); letter-spacing: .06em; color: var(--navy); }
+    .rowErr { grid-column: 1 / -1; padding: 8px 12px; border-radius: 10px; background: var(--stop-soft); color: var(--stop-ink); font-size: 14px; font-weight: 600; }
+    .x { border: 0; background: none; color: var(--ink-3); font-weight: 700; font-size: 14px; padding: 6px 8px; border-radius: 9px; }
+    .x:hover { background: var(--stop-soft); color: var(--stop-ink); }
+    .empty { padding: 48px 16px; text-align: center; color: var(--ink-3); font-size: 17px; border-radius: 20px; border: 2px dashed var(--line-2); }
+
+    .person { padding: 16px 18px; border-radius: 18px; background: var(--surface); box-shadow: var(--lift-1); }
+    .pHead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+    .pHead .who { flex: 1 1 220px; min-width: 0; }
+    .pHead .tot { text-align: right; }
+    .pHead .tot b { display: block; font-size: 24px; font-weight: 800; color: var(--accent); letter-spacing: -.02em; line-height: 1; }
+    .pHead .tot span { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+    .pShifts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .ps { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 14px; background: var(--canvas); }
+    .ps .cal { width: 40px; box-shadow: 0 2px 0 var(--line-2); }
+    .ps .cal small { font-size: 10px; }
+    .ps .cal b { font-size: 15px; }
+    .ps .l { font-size: 14px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+    .ps .l small { display: block; font-weight: 600; color: var(--ink-3); }
+
+    .more { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line-2); }
+
+    .grid { display: grid; gap: 8px; margin: 8px 0 4px; }
+    .gRow { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }
+    .gRow .d { font-weight: 700; color: var(--navy); font-size: 15px; }
+    .gCells { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cell { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 10px; border: 2px solid var(--line); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .cell input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .cell:has(input:checked) { border-color: var(--accent); background: #F8FAFF; }
+    .cell.has { opacity: .55; cursor: not-allowed; }
+    .opts { display: grid; gap: 8px; margin: 6px 0 14px; }
+    .changes { max-height: 240px; overflow: auto; margin: 0 0 8px; padding: 0; list-style: none; border-radius: 14px; background: var(--canvas); }
+    .changes li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; font-size: 15px; border-top: 1px solid var(--line); }
+    .changes li:first-child { border-top: 0; }
+    .changes li small { display: block; color: var(--ink-3); }
+    .setSec { margin-top: 20px; }
+    .setSec h3 { font-size: 17px; margin-bottom: 8px; }
+    .slotEdit { display: grid; grid-template-columns: 1fr 90px auto; gap: 8px; align-items: center; margin-top: 8px; }
+    .slotEdit .field { min-height: 44px; padding: 8px 12px; font-size: 15px; }
+    .addSlot { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; margin-top: 10px; }
+    .addSlot .field { min-height: 44px; padding: 8px 10px; font-size: 15px; }
+    @media (max-width: 520px) { .addSlot { grid-template-columns: 1fr 1fr; } }
+    .shareRow { display: grid; gap: 4px; padding: 12px 14px; margin-top: 10px; border-radius: 14px; background: var(--canvas); }
+    .shareRow b { color: var(--navy); }
+    .shareRow span { font-size: 14px; color: var(--ink-3); overflow-wrap: anywhere; }
+    .shareRow .acts { display: flex; gap: 8px; margin-top: 6px; }
+    #qr { display: flex; justify-content: center; margin-top: 14px; }
+    #qr:empty { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="bar">
+    <a class="brand" href="/"><span id="mark"></span><span class="brandText"><span class="eventName" id="evName">Organizer</span><small>VolunteerFlow organizer</small></span></a>
+    <span class="spacer"></span>
+    <span id="barBtns" hidden style="display:flex;align-items:center;gap:8px">
+      <span id="updated" class="updated"></span>
+      <button class="barBtn" id="shareBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span class="lbl">Share</span></button>
+      <button class="barBtn" id="refreshBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="lbl">Refresh</span></button>
+      <button class="barBtn" id="lockBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="lbl">Lock</span></button>
+    </span>
+  </header>
+
+  <main class="wrap" id="main"></main>
+
+  <dialog id="dlg" aria-labelledby="dlgTitle"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="dlgActions" id="dlgActions"></div></dialog>
+
+  <script>
+  (function () {
+    const $ = VF.$, el = VF.el;
+    $('mark').outerHTML = VF.mark;
+    const eventId = VF.params.get('e') || '';
+    let pass = '';
+    try { pass = sessionStorage.getItem('vf_org_' + eventId) || ''; } catch (e) { /* ignore */ }
+    const S = { ev: null, today: '', people: [], shifts: [], tab: 'pending', day: 'all', q: '', errs: {}, updated: null, first: true };
+    let busy = false, dlgBusy = false;
+    const rowBusy = new Set();
+    const api = (a, extra, t) => VF.api(a, Object.assign({ eventId: eventId, passcode: pass }, extra || {}), t);
+    const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+    function authFailed(r) { if (r && r.auth === false) { gate(r.message); return true; } return false; }
+    function notice(text, kind, sticky) {
+      const n = $('notice'); if (!n) return; n.textContent = '';
+      if (!text) return;
+      n.appendChild(el('div', { class: 'msg ' + kind }, el('span', { class: 't', text: text }), el('button', { class: 'x', type: 'button', 'aria-label': 'Dismiss', text: '\u00d7', onclick: function () { notice(''); } })));
+      if (kind === 'ok' && !sticky) setTimeout(function () { if (n.textContent.indexOf(text) !== -1) notice(''); }, 9000);
+    }
+
+    /* ---------- gate ---------- */
+    function gate(message) {
+      pass = ''; try { sessionStorage.removeItem('vf_org_' + eventId); } catch (e) { /* ignore */ }
+      $('barBtns').hidden = true;
+      const m = $('main'); m.textContent = '';
+      if (!eventId) {
+        m.appendChild(el('div', { class: 'gate' }, el('div', { class: 'gateIcon', html: lockSvg }), el('h1', { text: 'Organizer' }), el('p', { class: 'lede', text: 'Open the organizer link from your welcome email. It ends in /organizer/?e= and your event ID.' }),
+          el('a', { class: 'btn btn-accent', href: '/start/', text: 'Create an event' })));
+        return;
+      }
+      const f = el('input', { class: 'field passField', id: 'passcode', type: 'password', placeholder: 'Organizer passcode', 'aria-label': 'Organizer passcode', autocomplete: 'off', enterkeyhint: 'go' });
+      const b = el('button', { class: 'btn btn-accent block lg', id: 'unlockBtn', type: 'button', text: 'Unlock', style: 'margin-top:14px' });
+      const gm = el('div', { id: 'gateMsg', role: 'alert', style: 'margin-top:16px;display:grid;gap:10px' });
+      m.appendChild(el('div', { class: 'gate' }, el('div', { class: 'gateIcon', html: lockSvg }), el('h1', { text: 'Organizer' }), el('p', { class: 'lede', text: 'Enter your organizer passcode to confirm volunteers, add days and approve hours.' }), f, b, gm));
+      if (VF.demo) gm.appendChild(el('div', { class: 'msg info' }, el('span', { class: 't', text: 'Demo passcode: ' + ((window.VFDemo && window.VFDemo.passcodes(eventId)) || {}).organizer })));
+      if (message) gm.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: message })));
+      async function unlock() {
+        const v = f.value.trim(); if (!v || busy) return;
+        busy = true; pass = v; VF.setLoading(b, true);
+        const r = await api('orgAuth');
+        busy = false; VF.setLoading(b, false);
+        if (r.ok) { try { sessionStorage.setItem('vf_org_' + eventId, pass); } catch (e) { /* ignore */ } app(); load(false); }
+        else { pass = ''; gm.textContent = ''; gm.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: r.message || 'Incorrect passcode.' }))); VF.shake(f); f.select(); }
+      }
+      b.addEventListener('click', unlock);
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
+      setTimeout(function () { f.focus(); }, 30);
+    }
+
+    function app() {
+      $('barBtns').hidden = false;
+      const m = $('main'); m.textContent = '';
+      m.append(el('div', { id: 'notice', role: 'status', 'aria-live': 'polite' }), el('div', { class: 'stats', id: 'stats' }),
+        el('div', { class: 'toolbar' }, el('div', { class: 'tabs', id: 'tabs', role: 'tablist', 'aria-label': 'Views' }),
+          el('select', { class: 'field daySel', id: 'daySel', 'aria-label': 'Filter by day', onchange: function () { S.day = this.value; render(); } }),
+          el('input', { class: 'field search', id: 'search', type: 'search', placeholder: 'Search name, email or code', 'aria-label': 'Search', oninput: function () { S.q = this.value; renderList(); renderBulk(); } })),
+        el('div', { class: 'bulk', id: 'bulk', hidden: true }), el('div', { class: 'list', id: 'list', role: 'list' }),
+        el('div', { class: 'more' },
+          el('button', { class: 'btn btn-quiet sm', id: 'addVolBtn', type: 'button', text: 'Add a volunteer', onclick: addPersonDialog }),
+          el('button', { class: 'btn btn-quiet sm', id: 'settingsBtn', type: 'button', text: 'Days, slots and settings', onclick: settingsDialog }),
+          el('button', { class: 'btn btn-quiet sm', id: 'roundBtn', type: 'button', text: 'Round up hours', onclick: roundDialog }),
+          el('button', { class: 'btn btn-quiet sm', id: 'reportBtn', type: 'button', text: 'Email hours report', onclick: reportDialog }),
+          el('button', { class: 'btn btn-quiet sm', id: 'csvBtn', type: 'button', text: 'Download CSV', onclick: exportCsv })));
+    }
+
+    /* ---------- data ---------- */
+    async function load(silent) {
+      if (busy && silent) return;
+      $('refreshBtn').classList.add('spin');
+      const r = await api('orgList');
+      $('refreshBtn').classList.remove('spin');
+      if (authFailed(r)) return;
+      if (!r.ok) { if (!silent) notice(r.message, 'err'); return; }
+      S.ev = r.event; S.today = r.today; S.people = r.people; S.shifts = r.shifts; S.updated = new Date();
+      $('evName').textContent = S.ev.name; document.title = S.ev.name + ' organizer';
+      if (S.first) {
+        S.first = false;
+        const order = ['pending', 'toApprove', 'onshift', 'confirmed'];
+        S.tab = 'people';
+        for (const k of order) if (S.shifts.some(function (s) { return stage(s) === k; })) { S.tab = k === 'toApprove' ? 'finished' : k; break; }
+      }
+      if (S.day !== 'all' && S.ev.days.indexOf(S.day) === -1) S.day = 'all';
+      render();
+    }
+    const personOf = (id) => S.people.find(function (p) { return p.id === id; }) || { name: '?', email: '', code: '', answers: {} };
+    const slotOf = (id) => (S.ev.slots.find(function (s) { return s.id === id; }) || { label: id });
+    function stage(s) {
+      if (s.status === 'Requested') return 'pending';
+      if (s.checkOut) return s.hoursEmailed ? 'emailed' : 'toApprove';
+      if (s.checkIn) return 'onshift';
+      return 'confirmed';
+    }
+    const TABS = [
+      { k: 'pending', l: 'Needs confirming', m: (s) => s === 'pending' },
+      { k: 'confirmed', l: 'Confirmed', m: (s) => s === 'confirmed' },
+      { k: 'onshift', l: 'On shift', m: (s) => s === 'onshift' },
+      { k: 'finished', l: 'Finished', m: (s) => s === 'toApprove' || s === 'emailed' },
+      { k: 'people', l: 'People', m: null },
+      { k: 'all', l: 'All shifts', m: () => true }
+    ];
+    function matchesQ(p) { const q = S.q.trim().toLowerCase(); return !q || (p.name + ' ' + p.email + ' ' + p.code).toLowerCase().indexOf(q) !== -1; }
+    function visibleShifts(tabKey) {
+      const tab = TABS.find(function (t) { return t.k === (tabKey || S.tab); });
+      return S.shifts.filter(function (s) { return tab.m && tab.m(stage(s)) && (S.day === 'all' || s.day === S.day) && matchesQ(personOf(s.personId)); })
+        .sort(function (a, b) { return (a.day + a.slot + personOf(a.personId).name) < (b.day + b.slot + personOf(b.personId).name) ? -1 : 1; });
+    }
+
+    /* ---------- render ---------- */
+    function render() { renderStats(); renderTabs(); renderDays(); renderBulk(); renderList(); $('updated').textContent = S.updated ? 'Updated ' + S.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''; }
+    function renderStats() {
+      const inDay = (s) => S.day === 'all' || s.day === S.day;
+      const sh = S.shifts.filter(inDay);
+      const pending = sh.filter(function (s) { return stage(s) === 'pending'; }).length;
+      const on = sh.filter(function (s) { return stage(s) === 'onshift'; }).length;
+      const fin = sh.filter(function (s) { return s.checkOut; });
+      const hrs = fin.reduce(function (n, s) { return n + (s.hours || 0); }, 0);
+      const people = new Set(sh.map(function (s) { return s.personId; })).size;
+      const box = $('stats'); box.textContent = '';
+      [['Volunteers', people], ['Need confirming', pending, pending > 0], ['On shift now', on], ['Finished shifts', fin.length], ['Hours logged', VF.hours(hrs)]].forEach(function (c) {
+        box.appendChild(el('div', { class: 'stat' + (c[2] ? ' hot' : '') }, el('b', { text: String(c[1]) }), el('span', { text: c[0] })));
+      });
+    }
+    function renderTabs() {
+      const box = $('tabs'); box.textContent = '';
+      TABS.forEach(function (t) {
+        const n = t.k === 'people' ? S.people.filter(function (p) { return S.shifts.some(function (s) { return s.personId === p.id && (S.day === 'all' || s.day === S.day); }) || S.day === 'all'; }).length : visibleShifts(t.k).length;
+        box.appendChild(el('button', { class: 'tab', type: 'button', role: 'tab', 'aria-selected': String(S.tab === t.k), onclick: function () { S.tab = t.k; render(); } }, t.l, el('i', { text: String(n) })));
+      });
+    }
+    function renderDays() {
+      const sel = $('daySel'); sel.textContent = '';
+      sel.appendChild(el('option', { value: 'all', text: 'All ' + VF.plural(S.ev.days.length, 'day') }));
+      S.ev.days.forEach(function (d) { sel.appendChild(el('option', { value: d, text: VF.dayLabel(d) + (d === S.today ? ' (today)' : ''), selected: d === S.day })); });
+      sel.hidden = S.ev.days.length < 2;
+    }
+    function renderBulk() {
+      const box = $('bulk'); box.textContent = ''; box.hidden = true;
+      if (S.tab === 'pending') {
+        const vis = visibleShifts();
+        if (!vis.length) return;
+        const ppl = new Set(vis.map(function (s) { return s.personId; })).size;
+        box.append(el('div', { class: 'txt' }, VF.plural(vis.length, 'shift') + ' from ' + VF.plural(ppl, 'person', 'people') + ' waiting', el('small', { text: 'Each person gets one email with their code and every shift you confirm.' })),
+          el('button', { class: 'btn btn-accent sm', id: 'bulkConfirm', type: 'button', text: 'Confirm ' + vis.length, onclick: function () { confirmDialog(vis); } }));
+        box.hidden = false;
+      } else if (S.tab === 'finished') {
+        const todo = visibleShifts().filter(function (s) { return stage(s) === 'toApprove'; });
+        if (!todo.length) return;
+        box.append(el('div', { class: 'txt' }, VF.plural(todo.length, 'shift') + ' waiting for approval', el('small', { text: 'Check the hours, round up if you like, then approve to email each volunteer.' + (S.ev.settings.hoursLimit ? ' Shifts are capped at ' + S.ev.settings.hoursLimit + ' hours.' : '') })),
+          el('button', { class: 'btn btn-quiet sm', type: 'button', text: 'Round up hours', onclick: roundDialog }),
+          el('button', { class: 'btn btn-go sm', id: 'bulkApprove', type: 'button', text: 'Approve and email ' + todo.length, onclick: function () { approveDialog(todo); } }));
+        box.hidden = false;
+      }
+    }
+    function cal(d) { const p = VF.dayParts(d); return el('span', { class: 'cal' + (d === S.today ? ' today' : '') }, el('small', { text: p.wd }), el('b', { text: String(p.day) })); }
+
+    function renderList() {
+      const box = $('list'); box.textContent = '';
+      if (S.tab === 'people') return renderPeople(box);
+      const vis = visibleShifts();
+      if (!vis.length) {
+        const msgs = { pending: 'Nobody is waiting to be confirmed.', confirmed: 'No confirmed shifts waiting to start.', onshift: 'Nobody is checked in right now.', finished: 'No finished shifts yet.', all: 'No shifts yet. Share your sign-up link to get volunteers.' };
+        box.appendChild(el('div', { class: 'empty', text: S.q ? 'Nobody matches that search.' : msgs[S.tab] }));
+        return;
+      }
+      vis.forEach(function (s) { box.appendChild(rowFor(s)); });
+    }
+
+    function answersLine(p) {
+      if (!S.ev.questions.length || !p.answers) return null;
+      const bits = S.ev.questions.map(function (q) { return p.answers[q.id] ? q.label + ': ' + p.answers[q.id] : ''; }).filter(Boolean);
+      return bits.length ? el('div', { class: 'ans', text: bits.join('; ') }) : null;
+    }
+
+    function rowFor(s) {
+      const p = personOf(s.personId), st = stage(s);
+      const row = el('div', { class: 'row', role: 'listitem' });
+      row.appendChild(el('div', {}, el('div', { class: 'nm', text: p.name || '(no name)' }), el('div', { class: 'em', text: p.email }), answersLine(p)));
+      const when = el('div', { class: 'when' }, cal(s.day));
+      const end = el('div', { class: 'end' });
+      const working = rowBusy.has(s.id);
+      if (st === 'pending') {
+        const daySel = el('select', { class: 'field', 'aria-label': 'Day for ' + p.name, onchange: function () { move(s, this.value, s.slot); } }, S.ev.days.map(function (d) { return el('option', { value: d, text: VF.dayLabel(d), selected: d === s.day }); }));
+        const slotSel = el('select', { class: 'field', 'aria-label': 'Slot for ' + p.name, onchange: function () { move(s, s.day, this.value); } }, S.ev.slots.map(function (x) { return el('option', { value: x.id, text: x.label, selected: x.id === s.slot }); }));
+        when.appendChild(el('div', { class: 'moves' }, daySel, slotSel));
+        const c = el('button', { class: 'btn btn-accent sm', type: 'button', text: 'Confirm', disabled: working, onclick: function () { doConfirm([s.id]); } });
+        if (working) VF.setLoading(c, true);
+        end.append(el('button', { class: 'x', type: 'button', text: 'Remove', onclick: function () { cancelShift(s, p); } }), c);
+      } else {
+        const tm = s.checkOut ? [VF.time(s.checkIn) + ' to ' + VF.time(s.checkOut) + ', ', el('b', { text: VF.hours(s.hours) + (s.hours === 1 ? ' hour' : ' hours') })]
+          : s.checkIn ? ['In since ' + VF.time(s.checkIn)] : [s.day === S.today ? 'Today, not here yet' : (s.day < S.today ? 'Didn\'t check in' : 'Coming up')];
+        when.appendChild(el('div', {}, el('div', { class: 'sl', text: slotOf(s.slot).label + (s.source === 'station' ? ' (added at the desk)' : '') }), el('div', { class: 'tm' }, tm)));
+        if (p.code) end.appendChild(el('span', { class: 'codeTag', text: p.code }));
+        if (st === 'confirmed') end.appendChild(el('button', { class: 'x', type: 'button', text: 'Remove', onclick: function () { cancelShift(s, p); } }));
+        if (st === 'onshift' || st === 'toApprove') end.appendChild(el('button', { class: 'btn btn-quiet sm', type: 'button', text: st === 'onshift' ? 'Check out...' : 'Fix times', onclick: function () { timesDialog(s, p); } }));
+        if (st === 'toApprove') { const a = el('button', { class: 'btn btn-go sm', type: 'button', text: 'Approve', disabled: working, onclick: function () { doApprove([s.id]); } }); if (working) VF.setLoading(a, true); end.appendChild(a); }
+        if (st === 'emailed') end.appendChild(el('span', { class: 'pill plain', text: 'Hours emailed' }));
+        if (st === 'onshift') end.appendChild(el('span', { class: 'pill green', text: 'On shift' }));
+      }
+      row.append(when, end);
+      if (S.errs[s.id]) row.appendChild(el('div', { class: 'rowErr', text: S.errs[s.id] }));
+      return row;
+    }
+
+    function renderPeople(box) {
+      const list = S.people.filter(matchesQ).map(function (p) {
+        return { p: p, sh: S.shifts.filter(function (s) { return s.personId === p.id; }).sort(function (a, b) { return (a.day + a.slot) < (b.day + b.slot) ? -1 : 1; }) };
+      }).filter(function (x) { return S.day === 'all' || x.sh.some(function (s) { return s.day === S.day; }); })
+        .sort(function (a, b) { return a.p.name.localeCompare(b.p.name); });
+      if (!list.length) { box.appendChild(el('div', { class: 'empty', text: S.q ? 'Nobody matches that search.' : 'No volunteers yet.' })); return; }
+      list.forEach(function (x) {
+        const hrs = x.sh.reduce(function (n, s) { return n + (s.hours || 0); }, 0);
+        const card = el('div', { class: 'person', role: 'listitem' },
+          el('div', { class: 'pHead' }, el('div', { class: 'who' }, el('div', { class: 'nm', text: x.p.name }), el('div', { class: 'em', text: x.p.email + (x.p.phone ? ', ' + x.p.phone : '') }), answersLine(x.p)),
+            x.p.code ? el('span', { class: 'codeTag', text: x.p.code }) : el('span', { class: 'pill amber', text: 'No code yet' }),
+            el('div', { class: 'tot' }, el('b', { text: VF.hours(hrs) }), el('span', { text: 'hours, ' + VF.plural(x.sh.length, 'shift') })),
+            el('button', { class: 'btn btn-accent sm', type: 'button', text: 'Add days', onclick: function () { addDaysDialog(x.p); } })));
+        const chips = el('div', { class: 'pShifts' });
+        x.sh.forEach(function (s) {
+          const st = stage(s);
+          const lab = { pending: 'Requested', confirmed: 'Confirmed', onshift: 'On shift', toApprove: VF.hours(s.hours) + ' h, to approve', emailed: VF.hours(s.hours) + ' h, emailed' }[st];
+          chips.appendChild(el('div', { class: 'ps' }, cal(s.day), el('div', { class: 'l' }, slotOf(s.slot).label, el('small', { text: lab }))));
+        });
+        if (!x.sh.length) chips.appendChild(el('span', { class: 'muted', text: 'No shifts right now.' }));
+        card.appendChild(chips);
+        box.appendChild(card);
+      });
+    }
+
+    /* ---------- actions ---------- */
+    function chunk(a, n) { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; }
+    async function batch(action, ids, okText) {
+      ids.forEach(function (id) { rowBusy.add(id); }); busy = true; renderList();
+      let ok = 0, fail = 0, first = '';
+      for (const part of chunk(ids, 25)) {
+        const r = await api(action, { ids: part }, 90000);
+        if (authFailed(r)) { rowBusy.clear(); busy = false; return; }
+        if (!r.ok) { notice(r.message, 'err'); break; }
+        r.results.forEach(function (x) { if (x.ok) { ok++; delete S.errs[x.id]; } else { fail++; first = first || x.message; S.errs[x.id] = x.message; } });
+      }
+      rowBusy.clear(); busy = false;
+      if (fail === 0) notice(okText(ok), 'ok'); else notice((ok ? okText(ok) + ' ' : '') + fail + ' didn\'t go through: ' + first, 'err');
+      await load(true);
+    }
+    const doConfirm = (ids) => batch('orgConfirm', ids, function (n) { return 'Confirmed ' + VF.plural(n, 'shift') + '. Code emails are on the way.'; });
+    const doApprove = (ids) => batch('orgApprove', ids, function (n) { return 'Emailed hours for ' + VF.plural(n, 'shift') + '.'; });
+    async function move(s, day, slot) {
+      const r = await api('orgUpdateShift', { id: s.id, day: day, slot: slot });
+      if (authFailed(r)) return;
+      if (!r.ok) { S.errs[s.id] = r.message; } else delete S.errs[s.id];
+      load(true);
+    }
+    function cancelShift(s, p) {
+      ask('Remove this shift?', p.name + ', ' + VF.dayLabel(s.day) + ', ' + slotOf(s.slot).label + '. Their other shifts stay. No email is sent.', 'Remove', 'btn-stop', async function () {
+        const r = await api('orgCancel', { ids: [s.id] });
+        if (authFailed(r)) return;
+        if (!r.ok || !r.results[0].ok) notice((r.results && r.results[0].message) || r.message, 'err'); else notice('Removed the shift.', 'ok');
+        load(true);
+      });
+    }
+
+    /* ---------- dialogs ---------- */
+    function openDlg(title, body, actions) {
+      $('dlgTitle').textContent = title;
+      const b = $('dlgBody'); b.textContent = ''; [].concat(body).forEach(function (n) { if (n) b.appendChild(n); });
+      const a = $('dlgActions'); a.textContent = ''; actions.forEach(function (x) { a.appendChild(x); });
+      if (!$('dlg').open) $('dlg').showModal();
+    }
+    function closeDlg() { dlgBusy = false; if ($('dlg').open) $('dlg').close(); }
+    $('dlg').addEventListener('cancel', function (e) { if (dlgBusy) e.preventDefault(); });
+    const dbtn = (t, cls, fn, id) => el('button', { class: 'btn ' + cls, type: 'button', text: t, onclick: fn, id: id });
+    function ask(title, text, yes, cls, fn) {
+      const go = dbtn(yes, cls || 'btn-accent', async function () { dlgBusy = true; VF.setLoading(go, true); await fn(); closeDlg(); }, 'dlgGo');
+      openDlg(title, el('p', { text: text }), [dbtn('Cancel', 'btn-quiet', closeDlg, 'dlgCancel'), go]);
+    }
+    function confirmDialog(list) {
+      const ppl = new Set(list.map(function (s) { return s.personId; })).size;
+      const over = [];
+      S.ev.slots.forEach(function (sl) { if (!sl.capacity) return; S.ev.days.forEach(function (d) {
+        const taken = S.shifts.filter(function (s) { return s.day === d && s.slot === sl.id; }).length;
+        if (taken > sl.capacity) over.push(VF.dayLabel(d) + ' ' + sl.label);
+      }); });
+      ask('Confirm ' + VF.plural(list.length, 'shift') + '?', VF.plural(ppl, 'person', 'people') + ' will each get one email with their check-in code and their shifts. This can\'t be unsent.' + (over.length ? ' Note: more people than spots on ' + over.join(', ') + '.' : ''), 'Confirm ' + list.length, 'btn-accent', function () { return doConfirm(list.map(function (s) { return s.id; })); });
+    }
+    function approveDialog(list) {
+      ask('Email hours for ' + VF.plural(list.length, 'shift') + '?', 'Each volunteer gets an email with that shift\'s day, times and hours, plus their running total. This can\'t be unsent.', 'Email ' + list.length, 'btn-go', function () { return doApprove(list.map(function (s) { return s.id; })); });
+    }
+
+    function pickGrid(person) {
+      const grid = el('div', { class: 'grid' });
+      S.ev.days.forEach(function (d) {
+        const cells = el('div', { class: 'gCells' });
+        S.ev.slots.forEach(function (sl) {
+          const has = person && S.shifts.some(function (s) { return s.personId === person.id && s.day === d && s.slot === sl.id; });
+          cells.appendChild(el('label', { class: 'cell' + (has ? ' has' : '') }, el('input', { type: 'checkbox', 'data-day': d, 'data-slot': sl.id, disabled: has, checked: has }), sl.label));
+        });
+        grid.appendChild(el('div', { class: 'gRow' }, el('span', { class: 'd', text: VF.dayLabel(d) + (d === S.today ? ' (today)' : '') }), cells));
+      });
+      return grid;
+    }
+    const picked = (grid) => Array.from(grid.querySelectorAll('input:checked:not(:disabled)')).map(function (c) { return { day: c.getAttribute('data-day'), slot: c.getAttribute('data-slot') }; });
+
+    function addDaysDialog(p) {
+      const grid = pickGrid(p);
+      const conf = el('input', { type: 'checkbox', checked: true });
+      const msg = el('div', {});
+      const go = dbtn('Add days', 'btn-accent', async function () {
+        const picks = picked(grid);
+        if (!picks.length) { msg.textContent = ''; msg.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: 'Tick at least one day and slot.' }))); return; }
+        dlgBusy = true; VF.setLoading(go, true);
+        const r = await api('orgAddShifts', { personId: p.id, picks: picks, confirm: conf.checked }, 60000);
+        if (authFailed(r)) { closeDlg(); return; }
+        closeDlg();
+        if (!r.ok) notice(r.message, 'err'); else notice('Added ' + VF.plural(r.added.length, 'shift') + ' for ' + p.name + '. Their earlier days and hours are unchanged.' + (conf.checked ? ' They\'ve been emailed.' : ''), 'ok');
+        load(true);
+      }, 'dlgGo');
+      openDlg('Add days for ' + p.name, [el('p', { text: 'Reuse this volunteer on more days. Each day is tracked on its own, so their existing hours never change. Greyed-out boxes are shifts they already have.' }), grid,
+        el('label', { class: 'check', style: 'margin-top:12px' }, conf, el('span', {}, 'Confirm now and email them', el('small', { text: 'Uses their existing code' + (p.code ? ' (' + p.code + ')' : '') + '.' }))), msg],
+        [dbtn('Cancel', 'btn-quiet', closeDlg, 'dlgCancel'), go]);
+    }
+
+    function addPersonDialog() {
+      const name = el('input', { class: 'field', id: 'apName', autocomplete: 'off' }), email = el('input', { class: 'field', id: 'apEmail', type: 'email', autocomplete: 'off' });
+      const grid = pickGrid(null); const conf = el('input', { type: 'checkbox', checked: true }); const msg = el('div', {});
+      const go = dbtn('Add volunteer', 'btn-accent', async function () {
+        msg.textContent = '';
+        const picks = picked(grid);
+        if (!picks.length) { msg.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: 'Tick at least one day and slot.' }))); return; }
+        dlgBusy = true; VF.setLoading(go, true);
+        const r = await api('orgAddPerson', { volunteer: { name: name.value, email: email.value }, picks: picks, confirm: conf.checked }, 60000);
+        dlgBusy = false; VF.setLoading(go, false);
+        if (authFailed(r)) { closeDlg(); return; }
+        if (!r.ok) { msg.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: r.message }))); return; }
+        closeDlg(); notice((r.existed ? 'They were already signed up, so the new shifts were added to their record. ' : 'Added ' + name.value.trim() + '. ') + VF.plural(r.added.length, 'new shift') + '.', 'ok'); load(true);
+      }, 'dlgGo');
+      openDlg('Add a volunteer', [el('p', { text: 'For walk-ins or people who signed up another way.' }),
+        el('div', { class: 'stack' }, el('div', {}, el('label', { class: 'label', for: 'apName', text: 'Name' }), name), el('div', {}, el('label', { class: 'label', for: 'apEmail', text: 'Email' }), email),
+          el('div', {}, el('span', { class: 'label', text: 'Shifts' }), grid),
+          el('label', { class: 'check' }, conf, el('span', {}, 'Confirm now and email their code'))), msg],
+        [dbtn('Cancel', 'btn-quiet', closeDlg, 'dlgCancel'), go]);
+      name.focus();
+    }
+
+    function localInput(iso) { if (!iso) return ''; const d = new Date(iso); const pad = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    function timesDialog(s, p) {
+      const inF = el('input', { class: 'field', id: 'tIn', type: 'datetime-local', value: localInput(s.checkIn) });
+      const outF = el('input', { class: 'field', id: 'tOut', type: 'datetime-local', value: localInput(s.checkOut || new Date().toISOString()) });
+      const msg = el('div', {});
+      const go = dbtn(s.checkOut ? 'Save times' : 'Check out', 'btn-accent', async function () {
+        msg.textContent = '';
+        if (!inF.value || !outF.value) { msg.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: 'Fill in both times.' }))); return; }
+        dlgBusy = true; VF.setLoading(go, true);
+        const r = await api('orgEditTimes', { id: s.id, checkIn: new Date(inF.value).toISOString(), checkOut: new Date(outF.value).toISOString() });
+        dlgBusy = false; VF.setLoading(go, false);
+        if (authFailed(r)) { closeDlg(); return; }
+        if (!r.ok) { msg.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: r.message }))); return; }
+        closeDlg(); notice('Saved ' + p.name + '\'s times for ' + VF.dayLabel(s.day) + '.', 'ok'); load(true);
+      }, 'dlgGo');
+      openDlg((s.checkOut ? 'Fix times: ' : 'Check out: ') + p.name, [el('p', { text: VF.dayLabel(s.day) + ', ' + slotOf(s.slot).label + '. Only this shift changes. ' + (S.ev.settings.hoursLimit ? 'Hours are capped at ' + S.ev.settings.hoursLimit + '.' : '') }),
+        el('div', { class: 'stack' }, el('div', {}, el('label', { class: 'label', for: 'tIn', text: 'Checked in' }), inF), el('div', {}, el('label', { class: 'label', for: 'tOut', text: 'Checked out' }), outF)), msg],
+        [dbtn('Cancel', 'btn-quiet', closeDlg, 'dlgCancel'), go]);
+    }
+
+    function roundDialog() {
+      let step = '0.5';
+      const prev = el('div', {});
+      const apply = dbtn('Round up', 'btn-accent', null, 'dlgGo'); apply.disabled = true;
+      let seq = 0;
+      async function refresh() {
+        const my = ++seq; apply.disabled = true; prev.textContent = 'Checking...';
+        const r = await api('orgRoundPreview', { step: step });
+        if (my !== seq) return; if (authFailed(r)) { closeDlg(); return; }
+        prev.textContent = '';
+        if (!r.ok) { prev.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: r.message }))); return; }
+        if (!r.count) { prev.appendChild(el('p', { text: 'Nothing to round. Every finished shift is already on a ' + step + '-hour mark, or its hours were emailed.' })); return; }
+        prev.appendChild(el('p', { text: VF.plural(r.count, 'shift') + ' will go up:' }));
+        prev.appendChild(el('ul', { class: 'changes' }, r.changes.map(function (c) { return el('li', {}, el('span', {}, c.name, el('small', { text: c.shift })), el('span', { text: VF.hours(c.from) + ' to ' + VF.hours(c.to) })); })));
+        apply.disabled = false; apply.textContent = 'Round up ' + r.count;
+      }
+      apply.addEventListener('click', async function () {
+        dlgBusy = true; VF.setLoading(apply, true);
+        const r = await api('orgRoundApply', { step: step }, 60000);
+        if (authFailed(r)) { closeDlg(); return; }
+        closeDlg(); if (r.ok) notice('Rounded up ' + VF.plural(r.done, 'shift') + '. Look over the hours, then approve.', 'ok'); else notice(r.message, 'err');
+        load(true);
+      });
+      const opts = el('div', { class: 'opts' }, [['0.25', 'Next quarter hour'], ['0.5', 'Next half hour'], ['1', 'Next whole hour']].map(function (o) {
+        return el('label', { class: 'check' }, el('input', { type: 'radio', name: 'step', value: o[0], checked: o[0] === step, onchange: function () { step = o[0]; refresh(); } }), o[1]);
+      }));
+      openDlg('Round up hours', [el('p', { text: 'Rounds finished shifts that haven\'t been emailed yet. Check-in and check-out times stay as they were.' }), opts, prev], [dbtn('Close', 'btn-quiet', closeDlg, 'dlgCancel'), apply]);
+      refresh();
+    }
+
+    function reportDialog() {
+      let saved = ''; try { saved = localStorage.getItem('vf_report_email') || ''; } catch (e) { /* ignore */ }
+      const f = el('input', { class: 'field', id: 'repEmail', type: 'email', placeholder: 'manager@example.org', value: saved || S.ev.contactEmail || '' });
+      const msg = el('div', {});
+      const go = dbtn('Send report', 'btn-accent', async function () {
+        msg.textContent = ''; dlgBusy = true; VF.setLoading(go, true);
+        const r = await api('orgReport', { email: f.value }, 60000);
+        dlgBusy = false; VF.setLoading(go, false);
+        if (authFailed(r)) { closeDlg(); return; }
+        if (!r.ok) { msg.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: r.message }))); return; }
+        try { localStorage.setItem('vf_report_email', f.value.trim()); } catch (e) { /* ignore */ }
+        closeDlg(); notice(r.message, 'ok', true);
+      }, 'dlgGo');
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+      openDlg('Email the hours report', [el('p', { text: 'A table of total hours per volunteer and every finished shift, across all days.' }), f, msg], [dbtn('Cancel', 'btn-quiet', closeDlg, 'dlgCancel'), go]);
+      f.focus();
+    }
+
+    function settingsDialog() {
+      const st = Object.assign({}, S.ev.settings);
+      const tog = function (k, title, sub) { return el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!st[k], onchange: function () { st[k] = this.checked; } }), el('span', {}, title, el('small', { text: sub }))); };
+      const cap = el('input', { class: 'field', type: 'number', min: '0.5', max: '24', step: '0.25', placeholder: 'No cap', value: st.hoursLimit || '', 'aria-label': 'Hours cap per shift', style: 'max-width:160px' });
+      const addDays = [], removeDays = [], removeSlots = [], addSlots = [], slotEdits = {};
+      const usedDay = (d) => S.shifts.some(function (s) { return s.day === d; });
+      const usedSlot = (id) => S.shifts.some(function (s) { return s.slot === id; });
+      const dayBox = el('div', { class: 'pShifts' });
+      function drawDays() {
+        dayBox.textContent = '';
+        S.ev.days.concat(addDays).filter(function (d) { return removeDays.indexOf(d) === -1; }).sort().forEach(function (d) {
+          dayBox.appendChild(el('span', { class: 'chip' }, VF.dayLabel(d), usedDay(d) ? null : el('button', { type: 'button', 'aria-label': 'Remove ' + VF.dayLabel(d), text: '\u00d7', onclick: function () {
+            const i = addDays.indexOf(d); if (i !== -1) addDays.splice(i, 1); else removeDays.push(d); drawDays(); } })));
+        });
+      }
+      drawDays();
+      const newDay = el('input', { class: 'field', type: 'date', 'aria-label': 'New date', style: 'max-width:200px' });
+      const slotBox = el('div', {});
+      S.ev.slots.forEach(function (sl) {
+        const row = el('div', { class: 'slotEdit' }, el('span', { style: 'font-weight:700;color:var(--navy)', text: sl.label }),
+          el('input', { class: 'field', type: 'number', min: '1', max: '999', placeholder: 'Any', value: sl.capacity || '', 'aria-label': 'Spots for ' + sl.label, oninput: function () { slotEdits[sl.id] = this.value; } }),
+          usedSlot(sl.id) ? el('span', { class: 'muted', style: 'font-size:13px', text: 'in use' }) : el('button', { class: 'x', type: 'button', text: 'Remove', onclick: function () { removeSlots.push(sl.id); row.remove(); } }));
+        slotBox.appendChild(row);
+      });
+      const nl = el('input', { class: 'field', placeholder: 'Name', 'aria-label': 'New slot name' }), ns = el('input', { class: 'field', type: 'time', 'aria-label': 'New slot start' }), ne = el('input', { class: 'field', type: 'time', 'aria-label': 'New slot end' });
+      const added = el('div', { class: 'pShifts' });
+      const msg = el('div', {});
+      const save = dbtn('Save changes', 'btn-accent', async function () {
+        msg.textContent = '';
+        const c = cap.value.trim(); st.hoursLimit = c ? parseFloat(c) : null;
+        dlgBusy = true; VF.setLoading(save, true);
+        const r = await api('orgSettings', { settings: st, addDays: addDays, removeDays: removeDays, addSlots: addSlots, removeSlots: removeSlots,
+          slotEdits: Object.keys(slotEdits).map(function (k) { return { id: k, capacity: slotEdits[k] }; }) });
+        dlgBusy = false; VF.setLoading(save, false);
+        if (authFailed(r)) { closeDlg(); return; }
+        if (!r.ok) { msg.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: r.message }))); return; }
+        closeDlg(); notice('Saved. ' + (addDays.length ? VF.plural(addDays.length, 'day') + ' added, and they\'re open for sign-ups now.' : ''), 'ok'); load(true);
+      }, 'dlgGo');
+      openDlg('Days, slots and settings', [
+        el('div', { class: 'stack' },
+          tog('signupOpen', 'Sign-ups are open', 'Turn off to stop new sign-ups. Existing volunteers can still check in.'),
+          tog('autoConfirm', 'Confirm sign-ups automatically', 'Codes are emailed right away instead of waiting for you.'),
+          tog('stationAddShift', 'Desk can add today for returning volunteers', 'Their earlier days and hours are never changed.'),
+          tog('stationAddPeople', 'Desk can add walk-in volunteers', 'For people who never signed up. They get a code and are checked in for today.'),
+          tog('collectPhone', 'Ask for a phone number', 'Shown as optional on the sign-up page.'),
+          el('div', {}, el('span', { class: 'label', text: 'Hours cap per shift' }), cap)),
+        el('div', { class: 'setSec' }, el('h3', { text: 'Days' }), dayBox, el('div', { style: 'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap' }, newDay,
+          el('button', { class: 'btn btn-quiet sm', type: 'button', text: 'Add day', onclick: function () { const d = newDay.value; if (!d) { VF.shake(newDay); return; } const i = removeDays.indexOf(d); if (i !== -1) removeDays.splice(i, 1); else if (S.ev.days.indexOf(d) === -1 && addDays.indexOf(d) === -1) addDays.push(d); newDay.value = ''; drawDays(); } }))),
+        el('div', { class: 'setSec' }, el('h3', { text: 'Time slots and spots' }), slotBox, el('div', { class: 'addSlot' }, nl, ns, ne,
+          el('button', { class: 'btn btn-quiet sm', type: 'button', text: 'Add', onclick: function () {
+            const label = nl.value.trim() || (ns.value && ne.value ? VF.hm(ns.value) + ' to ' + VF.hm(ne.value) : '');
+            if (!label) { VF.shake(nl); return; }
+            addSlots.push({ label: label, start: ns.value, end: ne.value }); added.appendChild(el('span', { class: 'chip', style: 'padding-right:14px' }, label + ' (new)')); nl.value = ns.value = ne.value = '';
+          } })), added),
+        el('div', { class: 'setSec' }, el('h3', { text: 'Station passcode' }), el('p', { text: 'Lost it? Make a new one. The old one stops working right away.' }),
+          el('button', { class: 'btn btn-quiet sm', type: 'button', text: 'Make a new station passcode', onclick: async function () {
+            const b = this; VF.setLoading(b, true); const r = await api('orgNewStationPass'); VF.setLoading(b, false);
+            if (authFailed(r)) { closeDlg(); return; }
+            b.replaceWith(el('div', { class: 'msg ok' }, el('span', { class: 't' }, 'New station passcode: ', el('span', { class: 'code', text: r.stationPasscode }))));
+          } })),
+        msg], [dbtn('Cancel', 'btn-quiet', closeDlg, 'dlgCancel'), save]);
+    }
+
+    function shareDialog() {
+      const links = [['Sign-up page', 'Share with volunteers', VF.abs('/e/', { id: eventId })], ['Check-in station', 'For the door team. Uses the station passcode.', VF.abs('/station/', { e: eventId })], ['Organizer page', 'Just for you', VF.abs('/organizer/', { e: eventId })]];
+      const rows = links.map(function (l) {
+        const c = dbtn('Copy', 'btn-quiet sm', function () { VF.copy(l[2], c); });
+        return el('div', { class: 'shareRow' }, el('b', { text: l[0] }), el('span', { text: l[1] }), el('span', { text: l[2] }), el('div', { class: 'acts' }, c, el('a', { class: 'btn btn-quiet sm', href: l[2], target: '_blank', rel: 'noopener', text: 'Open' })));
+      });
+      const qr = el('div', { id: 'qr' });
+      openDlg('Share your event', rows.concat([qr, el('p', { style: 'text-align:center;margin-top:8px', text: 'The QR code opens your sign-up page.' })]), [dbtn('Done', 'btn-accent', closeDlg, 'dlgCancel')]);
+      VF.qr(qr, links[0][2], 180);
+    }
+
+    function exportCsv() {
+      const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const head = ['Name', 'Email', 'Phone', 'Code', 'Day', 'Slot', 'Status', 'Checked in', 'Checked out', 'Hours', 'Hours emailed', 'Added by'].concat(S.ev.questions.map(function (x) { return x.label; }));
+      const lines = [head.map(q).join(',')];
+      S.shifts.slice().sort(function (a, b) { return (a.day + personOf(a.personId).name) < (b.day + personOf(b.personId).name) ? -1 : 1; }).forEach(function (s) {
+        const p = personOf(s.personId);
+        lines.push([p.name, p.email, p.phone, p.code, s.day, slotOf(s.slot).label, s.status, s.checkIn ? new Date(s.checkIn).toLocaleString() : '', s.checkOut ? new Date(s.checkOut).toLocaleString() : '',
+          s.hours == null ? '' : s.hours, s.hoursEmailed ? 'Yes' : 'No', s.source].concat(S.ev.questions.map(function (x) { return (p.answers || {})[x.id] || ''; })).map(function (v) {
+          const t = String(v == null ? '' : v); return q(/^[=+\-@]/.test(t) ? "'" + t : t); // never a formula in Excel
+        }).join(','));
+      });
+      const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' })), download: S.ev.name.replace(/[^\w]+/g, '-').toLowerCase() + '-shifts.csv' });
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    $('refreshBtn').addEventListener('click', function () { if (!busy) load(false); });
+    $('shareBtn').addEventListener('click', shareDialog);
+    $('lockBtn').addEventListener('click', function () { S.people = []; S.shifts = []; S.first = true; gate(''); });
+    setInterval(function () { if (!document.hidden && pass && !busy && !rowBusy.size && !$('dlg').open && !$('barBtns').hidden) load(true); }, 60000);
+
+    function start() {
+      if (!eventId) return gate('');
+      VF.api('event', { eventId: eventId }).then(function (r) { if (r.ok) { $('evName').textContent = r.event.name; document.title = r.event.name + ' organizer'; } });
+      if (pass) api('orgAuth').then(function (r) { if (r.ok) { app(); load(false); } else gate(r.auth === false ? r.message : ''); });
+      else gate('');
+    }
+    if (VF.demo) { VF.demoBanner(); const s = document.createElement('script'); s.src = '/assets/demo.js'; s.onload = start; document.head.appendChild(s); }
+    else start();
+  })();
+  </script>
+</body>
+</html>

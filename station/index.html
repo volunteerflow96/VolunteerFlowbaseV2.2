@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0F172A">
+  <title>Check-in station</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232563EB'/%3E%3Cpath d='M9 15.5l4.6 4.6L23 10.7' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/vf.css">
+  <script src="/config.js"></script>
+  <script src="/assets/vf.js"></script>
+  <style>
+    body { background: radial-gradient(120% 60% at 50% 0%, #E2E8F0, var(--canvas) 60%); }
+    .stage { max-width: 560px; margin: 0 auto; padding: 0 18px calc(40px + var(--safe-b)); }
+    .center { text-align: center; padding-top: 44px; }
+    .center .lede { margin: 10px auto 26px; font-size: 17px; }
+    .codeField { min-height: 92px; border-radius: 24px; text-align: center; text-transform: uppercase; font: 600 clamp(36px, 11vw, 52px)/1 var(--mono); letter-spacing: .14em; padding-left: calc(15px + .14em); box-shadow: 0 3px 6px rgba(15,23,42,.08) inset; }
+    .codeField::placeholder { color: #CBD5E1; }
+    .stack .btn.block { margin-top: 14px; }
+    #nameBox { margin-top: 10px; text-align: left; }
+    .results { display: grid; gap: 8px; margin-top: 10px; }
+    .result { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; border: 0; border-radius: 16px; background: var(--surface); text-align: left; box-shadow: var(--lift-1); }
+    .result b { display: block; font-size: 18px; color: var(--navy); }
+    .result span.s { font-size: 14px; color: var(--ink-3); font-weight: 600; }
+    .note { padding: 12px; text-align: center; color: var(--ink-3); }
+
+    /* badge on a lanyard, in 3D */
+    .hang { perspective: 1100px; margin-top: -4px; }
+    .lanyard { width: 32px; height: 54px; margin: 0 auto -16px; background: linear-gradient(90deg, #1D4ED8, #3B82F6 50%, #1D4ED8); position: relative; z-index: 2; }
+    .lanyard::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 48px; height: 22px; margin-left: -24px; border-radius: 8px; background: linear-gradient(#E2E8F0, #94A3B8); box-shadow: 0 3px 0 #64748B; }
+    .badge { position: relative; overflow: hidden; border-radius: 28px; background: #fff; transform-origin: 50% -20px; animation: swing 1.1s cubic-bezier(.3,.6,.4,1) both;
+      box-shadow: 0 1px 0 #fff inset, 0 2px 0 #E2E8F0, 0 4px 0 #CBD5E1, 0 6px 0 #94A3B8, 0 40px 60px -28px rgba(15,23,42,.6); }
+    @keyframes swing { 0% { transform: rotateZ(-6deg) rotateX(14deg); } 30% { transform: rotateZ(3deg) rotateX(6deg); } 55% { transform: rotateZ(-1.4deg); } 80% { transform: rotateZ(.5deg); } 100% { transform: none; } }
+    .bTop { position: relative; padding: 40px 22px 20px; background: linear-gradient(160deg, #1E293B, #0F172A); color: #fff; }
+    .bTop::before { content: ""; position: absolute; top: 15px; left: 50%; width: 58px; height: 12px; margin-left: -29px; border-radius: 6px; background: #0B1120; box-shadow: inset 0 2px 3px rgba(0,0,0,.6); }
+    .bTop .k { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #BFDBFE; font-size: 15px; }
+    .bTop .k::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #60A5FA; box-shadow: 0 0 10px #60A5FA; }
+    .bTop .cd { position: absolute; right: 20px; top: 34px; padding: 4px 10px; border-radius: 9px; background: rgba(255,255,255,.1); font: 600 15px/1.3 var(--mono); letter-spacing: .1em; }
+    .bBody { padding: 20px 22px 22px; }
+    .bName { font-size: clamp(32px, 9vw, 46px); font-weight: 800; line-height: 1.02; letter-spacing: -.035em; color: var(--navy); overflow-wrap: anywhere; }
+    .stamp { position: absolute; right: 18px; top: 74px; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--go); box-shadow: 0 4px 0 #064E3B, 0 14px 20px -8px rgba(5,150,105,.7); animation: pop .45s cubic-bezier(.2,1.4,.4,1) both; z-index: 3; }
+    .stamp.out { background: var(--accent); box-shadow: 0 4px 0 var(--accent-edge), 0 14px 20px -8px var(--accent-glow); }
+    .stamp svg { width: 30px; height: 30px; }
+    @keyframes pop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    .shifts { display: grid; gap: 8px; margin-top: 16px; }
+    .sh { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; border: 2px solid transparent; border-radius: 16px; background: var(--canvas); text-align: left; }
+    button.sh { cursor: pointer; }
+    .sh[aria-pressed="true"] { border-color: var(--accent); background: #F8FAFF; box-shadow: 0 0 0 4px var(--accent-soft); }
+    .sh:disabled { cursor: default; }
+    .cal { width: 52px; border-radius: 13px; overflow: hidden; text-align: center; background: var(--surface); box-shadow: 0 3px 0 var(--line-2); }
+    .cal small { display: block; padding: 2px 0; background: var(--navy); color: #fff; font-size: 11px; font-weight: 800; }
+    .cal b { display: block; padding: 2px 0 4px; font-size: 20px; font-weight: 800; color: var(--navy); line-height: 1.15; }
+    .sh.today .cal small { background: var(--accent); }
+    .sh .sn { font-weight: 800; color: var(--navy); }
+    .sh .st { font-size: 14px; color: var(--ink-3); font-weight: 600; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .actions .btn { min-height: 70px; font-size: 20px; border-radius: 20px; }
+    .addToday { margin-top: 16px; padding: 16px; }
+    .addToday h3 { font-size: 18px; }
+    .addToday p { margin: 4px 0 12px; color: var(--ink-2); font-size: 15px; }
+    .addRow { display: flex; gap: 10px; flex-wrap: wrap; }
+    .addRow select { flex: 1 1 180px; }
+    #msg { margin-top: 16px; }
+    #msg:empty { display: none; }
+    .eventPick { max-width: 440px; margin: 0 auto; }
+    .sh > span:nth-child(2) { min-width: 0; }
+    @media (max-width: 480px) {
+      .stage { padding-left: 14px; padding-right: 14px; }
+      .sh { grid-template-columns: 48px minmax(0, 1fr); gap: 4px 12px; }
+      .sh .cal { grid-row: span 2; }
+      .sh .pill { justify-self: start; white-space: normal; }
+      .bBody { padding: 18px 16px 18px; }
+      .bTop .cd { right: 14px; }
+      .actions .btn { min-height: 62px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="bar">
+    <a class="brand" href="/"><span id="mark"></span><span class="brandText"><span class="eventName" id="evName">Check-in station</span><small>VolunteerFlow station</small></span></a>
+    <span class="spacer"></span>
+    <button class="barBtn" id="lockBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Lock</button>
+  </header>
+
+  <main class="stage" id="stage"></main>
+
+  <dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p><div class="dlgActions" id="dlgA"></div></dialog>
+
+  <script>
+  (function () {
+    const $ = VF.$, el = VF.el;
+    $('mark').outerHTML = VF.mark;
+    let eventId = VF.params.get('e') || '';
+    if (!eventId) { try { eventId = localStorage.getItem('vf_station_event') || ''; } catch (e) { /* ignore */ } }
+    let pass = '';
+    let view = null;   // last lookup result
+    let selected = ''; // shift id
+    let code = '';
+    let busy = false;
+    let info = null;   // what auth said: today's slots, whether walk-ins can be added
+
+    const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const tickSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>';
+    const api = (a, extra, t) => VF.api(a, Object.assign({ eventId: eventId, passcode: pass }, extra || {}), t);
+    function authFailed(r) { if (r && r.auth === false) { if (r.noEvent) { pickEvent(r.message); } else gate(r.message); return true; } return false; }
+    function stage() { const s = $('stage'); s.textContent = ''; return s; }
+    function msgBox(text, kind) { const m = $('msg'); if (!m) return; m.textContent = ''; if (text) m.appendChild(el('div', { class: 'msg ' + kind }, el('span', { class: 't', text: text }))); }
+
+    /* ---------- which event ---------- */
+    function pickEvent(message) {
+      $('lockBtn').hidden = true;
+      const s = stage();
+      const box = el('div', { class: 'center eventPick' }, el('div', { class: 'gateIcon', html: lockSvg }), el('h1', { text: 'Which event?' }),
+        el('p', { class: 'lede', text: 'Open the station link the organizer sent you, or paste it here.' }));
+      const f = el('input', { class: 'field', id: 'evIn', placeholder: 'Station link or event ID', autocomplete: 'off' });
+      const go = el('button', { class: 'btn btn-accent block lg', type: 'button', text: 'Open station', style: 'margin-top:14px', onclick: function () {
+        const v = f.value.trim(); const m = /[?&]e=([a-z0-9]+)/i.exec(v); const id = m ? m[1] : v;
+        if (!id) { VF.shake(f); return; }
+        eventId = id; start();
+      } });
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+      box.append(f, go);
+      if (message) box.appendChild(el('div', { class: 'msg err', style: 'margin-top:16px' }, el('span', { class: 't', text: message })));
+      s.appendChild(box);
+    }
+
+    /* ---------- passcode ---------- */
+    function gate(message) {
+      pass = ''; try { sessionStorage.removeItem('vf_st_' + eventId); } catch (e) { /* ignore */ }
+      $('lockBtn').hidden = true;
+      const s = stage();
+      const f = el('input', { class: 'field passField', id: 'passcode', type: 'password', placeholder: 'Station passcode', 'aria-label': 'Station passcode', autocomplete: 'off', enterkeyhint: 'go' });
+      const b = el('button', { class: 'btn btn-accent block lg', id: 'unlockBtn', type: 'button', text: 'Unlock station', style: 'margin-top:14px' });
+      const m = el('div', { id: 'gateMsg', role: 'alert', style: 'margin-top:16px' });
+      s.appendChild(el('div', { class: 'gate' }, el('div', { class: 'gateIcon', html: lockSvg }), el('h1', { text: 'Check-in station' }), el('p', { class: 'lede', text: 'Enter the station passcode to start checking people in.' }), f, b, m));
+      if (VF.demo) m.appendChild(el('div', { class: 'msg info' }, el('span', { class: 't', text: 'Demo passcode: ' + ((window.VFDemo && window.VFDemo.passcodes(eventId)) || {}).station })));
+      if (message) m.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: message })));
+      async function unlock() {
+        const v = f.value.trim(); if (!v || busy) return;
+        busy = true; pass = v; VF.setLoading(b, true);
+        const r = await api('auth');
+        busy = false; VF.setLoading(b, false);
+        if (r.ok) { try { sessionStorage.setItem('vf_st_' + eventId, pass); } catch (e) { /* ignore */ } info = r; setEvent(r.event); lookupScreen(); }
+        else { pass = ''; if (r.noEvent) return pickEvent(r.message); m.textContent = ''; m.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: r.message || 'Incorrect passcode.' }))); VF.shake(f); f.select(); }
+      }
+      b.addEventListener('click', unlock);
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
+      setTimeout(function () { f.focus(); }, 30);
+    }
+    function setEvent(ev) {
+      if (!ev) return;
+      $('evName').textContent = ev.name; document.title = ev.name + ' check-in';
+      try { localStorage.setItem('vf_station_event', ev.id); } catch (e) { /* ignore */ }
+    }
+
+    /* ---------- code lookup ---------- */
+    function lookupScreen() {
+      view = null; selected = ''; code = '';
+      $('lockBtn').hidden = false;
+      const s = stage();
+      const f = el('input', { class: 'field codeField', id: 'code', placeholder: 'V1234', maxlength: '6', 'aria-label': 'Volunteer code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go' });
+      const b = el('button', { class: 'btn btn-accent block lg', id: 'lookupBtn', type: 'button', text: 'Look up volunteer' });
+      const nq = el('input', { class: 'field', id: 'nameQuery', placeholder: 'Type a name', 'aria-label': 'Search volunteers by name', autocomplete: 'off' });
+      const res = el('div', { class: 'results', id: 'nameResults' });
+      const nameBox = el('div', { id: 'nameBox', hidden: true }, nq, res);
+      s.appendChild(el('div', { class: 'center' }, el('h1', { text: 'Volunteer code' }), el('p', { class: 'lede', text: 'It\'s in their confirmation email. The same code works every day.' }),
+        el('div', { class: 'stack' }, f, b),
+        el('button', { class: 'linkBtn', id: 'forgotLink', type: 'button', style: 'margin-top:16px', text: 'Forgot the code? Search by name', onclick: function () { nameBox.hidden = !nameBox.hidden; if (!nameBox.hidden) nq.focus(); } }),
+        nameBox,
+        info && info.canAddPeople ? el('button', { class: 'btn btn-quiet block', id: 'walkInBtn', type: 'button', style: 'margin-top:18px', text: 'New volunteer? Add them here', onclick: walkInScreen }) : null,
+        el('div', { id: 'msg', role: 'status' })));
+      async function go() {
+        const c = f.value.trim(); if (!c || busy) return;
+        busy = true; VF.setLoading(b, true); msgBox('');
+        const r = await api('lookup', { code: c });
+        busy = false; VF.setLoading(b, false);
+        if (authFailed(r)) return;
+        if (!r.ok) { msgBox(r.message, 'err'); VF.shake(f); f.select(); return; }
+        code = c.toUpperCase(); show(r);
+      }
+      b.addEventListener('click', go);
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+      let t = null, seq = 0;
+      nq.addEventListener('input', function () {
+        clearTimeout(t); const q = nq.value.trim();
+        if (!q) { res.textContent = ''; return; }
+        t = setTimeout(async function () {
+          const my = ++seq; const r = await api('search', { query: q });
+          if (my !== seq || authFailed(r)) return;
+          res.textContent = '';
+          if (!r.ok) { res.appendChild(el('div', { class: 'note', text: r.message })); return; }
+          if (!r.results.length) { res.appendChild(el('div', { class: 'note', text: 'No confirmed volunteers match that name.' })); return; }
+          r.results.forEach(function (x) {
+            res.appendChild(el('button', { class: 'result', type: 'button', onclick: async function () {
+              const v = await api('lookup', { code: x.code }); if (authFailed(v)) return;
+              if (!v.ok) { msgBox(v.message, 'err'); return; } code = x.code; show(v);
+            } }, el('span', {}, el('b', { text: x.name }), el('span', { class: 's', text: x.summary })), el('span', { class: 'pill ' + (x.onShift ? 'green' : ''), text: x.onShift ? 'On shift' : 'Select' })));
+          });
+        }, 280);
+      });
+      setTimeout(function () { f.focus(); }, 30);
+    }
+
+    /* ---------- a walk-in who never signed up ---------- */
+    function walkInScreen() {
+      const s = stage();
+      const nm = el('input', { class: 'field', id: 'wiName', autocomplete: 'off', maxlength: '100' });
+      const em = el('input', { class: 'field', id: 'wiEmail', type: 'email', autocomplete: 'off', maxlength: '200', inputmode: 'email' });
+      const sl = el('select', { class: 'field', id: 'wiSlot' }, el('option', { value: '', text: 'Choose today\'s slot...' }), (info.slots || []).map(function (x) { return el('option', { value: x.id, text: x.label }); }));
+      const go = el('button', { class: 'btn btn-go block lg', id: 'wiGo', type: 'button', text: 'Add and check in' });
+      const m = el('div', { id: 'msg', role: 'status' });
+      s.appendChild(el('div', { class: 'center', style: 'text-align:left' },
+        el('h1', { text: 'Add a volunteer', style: 'text-align:center' }),
+        el('p', { class: 'lede', style: 'text-align:center', text: 'For someone who didn\'t sign up. They\'re checked in for ' + info.todayLabel + ', and their code is emailed for next time.' }),
+        el('div', { class: 'stack' },
+          el('div', {}, el('label', { class: 'label', for: 'wiName', text: 'Their name' }), nm),
+          el('div', {}, el('label', { class: 'label', for: 'wiEmail', text: 'Their email' }), em, el('div', { class: 'hint', text: 'Their hours are emailed here after the organizer approves them.' })),
+          el('div', {}, el('label', { class: 'label', for: 'wiSlot', text: 'Today\'s time slot' }), sl), go),
+        m, el('button', { class: 'btn btn-quiet block', type: 'button', style: 'margin-top:14px', text: 'Back', onclick: lookupScreen })));
+      go.addEventListener('click', async function () {
+        if (busy) return;
+        m.textContent = '';
+        if (!nm.value.trim()) { VF.shake(nm); nm.focus(); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())) { VF.shake(em); em.focus(); return; }
+        if (!sl.value) { VF.shake(sl); sl.focus(); return; }
+        busy = true; VF.setLoading(go, true);
+        const r = await api('addVolunteer', { volunteer: { name: nm.value, email: em.value }, slot: sl.value });
+        if (authFailed(r)) { busy = false; return; }
+        if (!r.ok) { busy = false; VF.setLoading(go, false); msgBox(r.message, 'err'); return; }
+        code = r.person.code;
+        const sh = r.shifts.find(function (x) { return x.day === r.today && x.slot === sl.value && !x.checkIn; });
+        let c = null;
+        if (sh) { selected = sh.id; c = await api('checkIn', { code: code, shiftId: sh.id }); }
+        busy = false;
+        if (c && c.ok) { show(c, 'in'); msgBox(r.message + ' They\'re checked in.', 'ok'); }
+        else { show(r, null, !!sh); msgBox(r.message + (c && c.message ? ' ' + c.message : ''), c ? 'err' : 'ok'); }
+      });
+      setTimeout(function () { nm.focus(); }, 30);
+    }
+
+    /* ---------- the volunteer ---------- */
+    function bestShift(v) {
+      const active = v.shifts.find(function (s) { return s.checkIn && !s.checkOut; });
+      if (active) return active.id;
+      const todays = v.shifts.find(function (s) { return s.day === v.today && !s.checkIn; });
+      return todays ? todays.id : '';
+    }
+    function stateOf(s, today) {
+      if (s.checkOut) return { t: VF.hours(s.hours) + (s.hours === 1 ? ' hour' : ' hours') + (s.hoursEmailed ? ', emailed' : ', done'), c: 'plain', done: true };
+      if (s.checkIn) return { t: 'On shift since ' + VF.time(s.checkIn), c: 'green' };
+      if (s.day === today) return { t: 'Today, not started', c: 'blue' };
+      if (s.day < today) return { t: 'Missed', c: 'red' };
+      return { t: 'Coming up', c: '' };
+    }
+
+    function show(v, outcome, keep) {
+      view = v;
+      if (!outcome && !keep) selected = bestShift(v);
+      const s = stage();
+      const badge = el('article', { class: 'badge', id: 'badge' },
+        el('div', { class: 'bTop' }, el('div', { class: 'k', text: 'Volunteer, ' + VF.plural(v.shifts.length, 'shift') }), el('span', { class: 'cd', text: v.person.code })),
+        outcome ? el('div', { class: 'stamp' + (outcome === 'out' ? ' out' : ''), html: tickSvg }) : null,
+        el('div', { class: 'bBody' }, el('div', { class: 'bName', id: 'volName', text: v.person.name }), shiftList(v)));
+      s.appendChild(el('div', { class: 'hang', style: 'padding-top:18px' }, el('div', { class: 'lanyard' }), badge));
+
+      const cur = v.shifts.find(function (x) { return x.id === selected; });
+      const inBtn = el('button', { class: 'btn btn-go', id: 'inBtn', type: 'button', text: 'Check in', disabled: !cur || !!cur.checkIn || !!outcome, onclick: function () { act('checkIn'); } });
+      const outBtn = el('button', { class: 'btn btn-stop', id: 'outBtn', type: 'button', text: 'Check out', disabled: !cur || !cur.checkIn || !!cur.checkOut || !!outcome, onclick: function () { act('checkOut'); } });
+      s.appendChild(el('div', { class: 'actions' }, inBtn, outBtn));
+
+      const hasToday = v.shifts.some(function (x) { return x.day === v.today; });
+      const todayOpen = v.shifts.some(function (x) { return x.day === v.today && !x.checkOut; });
+      if (!outcome && v.canAddShift && !todayOpen) {
+        const sel = el('select', { class: 'field', id: 'addSlot', 'aria-label': 'Time slot for today' }, el('option', { value: '', text: 'Choose today\'s slot...' }),
+          v.slots.filter(function (sl) { return !v.shifts.some(function (x) { return x.day === v.today && x.slot === sl.id; }); }).map(function (sl) { return el('option', { value: sl.id, text: sl.label }); }));
+        if (sel.options.length > 1) {
+          const addBtn = el('button', { class: 'btn btn-accent', id: 'addBtn', type: 'button', text: 'Add today', onclick: async function () {
+            if (!sel.value) { VF.shake(sel); sel.focus(); return; }
+            if (busy) return; busy = true; VF.setLoading(addBtn, true);
+            const r = await api('addShift', { code: code, slot: sel.value });
+            busy = false; VF.setLoading(addBtn, false);
+            if (authFailed(r)) return;
+            if (!r.ok) { msgBox(r.message, 'err'); return; }
+            const added = r.shifts.find(function (x) { return x.day === r.today && x.slot === sel.value; });
+            if (added) selected = added.id;
+            show(r, null, !!added);
+            msgBox(r.message, 'ok');
+          } });
+          s.appendChild(el('div', { class: 'addToday panel' }, el('h3', { text: hasToday ? 'Staying for another slot today?' : 'Not signed up for today' }),
+            el('p', { text: (hasToday ? 'Add one more slot for ' : 'Add today\'s shift for ') + v.todayLabel + '. Their other days and hours stay as they are.' }), el('div', { class: 'addRow' }, sel, addBtn)));
+        }
+      } else if (!outcome && !hasToday && !v.todayIsEventDay) {
+        s.appendChild(el('div', { class: 'msg info', style: 'margin-top:16px' }, el('span', { class: 't', text: 'Today isn\'t one of this event\'s days. Pick a shift above to check in anyway.' })));
+      }
+      s.appendChild(el('div', { id: 'msg', role: 'status', 'aria-live': 'polite' }));
+      s.appendChild(el('button', { class: 'btn ' + (outcome ? 'btn-dark' : 'btn-quiet') + ' block', id: 'nextBtn', type: 'button', text: 'Next volunteer', style: 'margin-top:14px', onclick: lookupScreen }));
+      const focus = outcome ? $('nextBtn') : (!inBtn.disabled ? inBtn : (!outBtn.disabled ? outBtn : $('nextBtn')));
+      focus.focus({ preventScroll: true });
+    }
+
+    function shiftList(v) {
+      const box = el('div', { class: 'shifts', role: 'group', 'aria-label': 'Shifts' });
+      v.shifts.forEach(function (sh) {
+        const p = VF.dayParts(sh.day); const st = stateOf(sh, v.today);
+        const pick = !st.done;
+        box.appendChild(el(pick ? 'button' : 'div', { class: 'sh' + (sh.day === v.today ? ' today' : ''), type: pick ? 'button' : null, 'aria-pressed': pick ? String(sh.id === selected) : null,
+          onclick: pick ? function () { selected = sh.id; show(view, null, true); } : null },
+          el('span', { class: 'cal' }, el('small', { text: p.wd }), el('b', { text: String(p.day) })),
+          el('span', {}, el('div', { class: 'sn', text: sh.slotLabel }), el('div', { class: 'st', text: sh.day === v.today ? 'Today' : VF.dayLabel(sh.day) })),
+          el('span', { class: 'pill ' + st.c, text: st.t })));
+      });
+      return box;
+    }
+
+    async function act(action, anyDay) {
+      if (busy) return;
+      busy = true;
+      const btn = action === 'checkIn' ? $('inBtn') : $('outBtn');
+      $('inBtn').disabled = true; $('outBtn').disabled = true; VF.setLoading(btn, true); msgBox('');
+      const r = await api(action, { code: code, shiftId: selected, anyDay: !!anyDay });
+      busy = false; VF.setLoading(btn, false);
+      if (authFailed(r)) return;
+      if (!r.ok && r.needsConfirm) {
+        show(view, null, true);
+        return ask('Check in on a different day?', r.message, 'Check in anyway', function () { act('checkIn', true); });
+      }
+      if (!r.ok) { show(view, null, true); msgBox(r.message, 'err'); return; }
+      show(r, action === 'checkIn' ? 'in' : 'out');
+      msgBox(r.message, 'ok');
+    }
+
+    function ask(title, text, yes, onYes) {
+      $('dlgT').textContent = title; $('dlgP').textContent = text;
+      const a = $('dlgA'); a.textContent = '';
+      a.append(el('button', { class: 'btn btn-quiet', type: 'button', text: 'Cancel', onclick: function () { $('dlg').close(); } }),
+        el('button', { class: 'btn btn-accent', type: 'button', id: 'dlgYes', text: yes, onclick: function () { $('dlg').close(); onYes(); } }));
+      $('dlg').showModal();
+    }
+
+    $('lockBtn').addEventListener('click', function () { gate(''); });
+
+    function start() {
+      if (!eventId) return pickEvent('');
+      try { pass = sessionStorage.getItem('vf_st_' + eventId) || ''; } catch (e) { pass = ''; }
+      VF.api('event', { eventId: eventId }).then(function (r) {
+        if (r.ok) setEvent({ id: eventId, name: r.event.name });
+        else if (r.noEvent) { try { localStorage.removeItem('vf_station_event'); } catch (e) { /* ignore */ } return pickEvent(r.message); }
+        if (pass) api('auth').then(function (a) { if (a.ok) { info = a; setEvent(a.event); lookupScreen(); } else gate(a.auth === false ? a.message : ''); });
+        else gate('');
+      });
+    }
+    if (VF.demo) { VF.demoBanner(); const s = document.createElement('script'); s.src = '/assets/demo.js'; s.onload = start; document.head.appendChild(s); }
+    else start();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F172A">
+  <title>Create your event · VolunteerFlow</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232563EB'/%3E%3Cpath d='M9 15.5l4.6 4.6L23 10.7' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/vf.css">
+  <script src="/config.js"></script>
+  <script src="/assets/vf.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+  <style>
+    .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; max-width: 1120px; margin: 0 auto; padding: 36px clamp(16px, 4vw, 32px) calc(60px + var(--safe-b)); }
+    @media (max-width: 880px) { .layout { grid-template-columns: 1fr; gap: 18px; padding-top: 20px; } }
+    .rail { position: sticky; top: 92px; align-self: start; margin: 0; padding: 0; list-style: none; }
+    .rail li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; color: var(--ink-3); font-weight: 700; }
+    .rail li i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 11px; background: var(--surface); box-shadow: var(--lift-1); font-style: normal; font-size: 14px; color: var(--ink-3); }
+    .rail li.on { color: var(--navy); background: var(--surface); box-shadow: var(--lift-1); }
+    .rail li.on i { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-edge); }
+    .rail li.done i { background: var(--navy); color: #fff; box-shadow: 0 3px 0 #020617; }
+    @media (max-width: 880px) {
+      .rail { position: static; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+      .rail li { flex: none; padding: 6px 10px 6px 6px; font-size: 14px; }
+      .rail li:not(.on) span { display: none; }
+    }
+    .card { padding: clamp(22px, 3.5vw, 38px); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--lift-3); }
+    .card h1 { font-size: clamp(30px, 4.4vw, 42px); }
+    .card .lede { margin: 10px 0 28px; font-size: 17.5px; }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .err { margin-top: 18px; }
+    .step { animation: stepIn .28s ease-out both; }
+    @keyframes stepIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 16px; }
+    .tabs button { min-height: 40px; padding: 0 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); font-weight: 700; color: var(--ink-2); }
+    .tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-edge); background: #F8FAFF; }
+    .maker { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 16px; }
+    .maker .f { flex: 1 1 160px; }
+    .weekdays { display: flex; flex-wrap: wrap; gap: 6px; }
+    .weekdays label { display: grid; place-items: center; min-width: 50px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14.5px; cursor: pointer; }
+    .weekdays input { position: absolute; opacity: 0; pointer-events: none; }
+    .weekdays label:has(input:checked) { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 3px 0 #020617; }
+    .weekdays label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .dayChips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .dayCount { margin-top: 14px; font-weight: 700; color: var(--navy); }
+    .dayCount .read { margin-left: 4px; }
+
+    .slotRow { display: grid; grid-template-columns: 130px 130px minmax(0, 1fr) 110px 44px; gap: 10px; align-items: end; padding: 14px; margin-top: 10px; }
+    @media (max-width: 760px) { .slotRow { grid-template-columns: 1fr 1fr; } .slotRow .nm { grid-column: 1 / -1; } }
+    .slotRow .label { font-size: 13px; }
+    .iconBtn { display: grid; place-items: center; width: 44px; height: 52px; border: 0; border-radius: 12px; background: var(--surface); color: var(--ink-3); box-shadow: var(--lift-1); }
+    .iconBtn:hover { color: var(--stop); }
+    .iconBtn svg { width: 20px; height: 20px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+
+    .formStep { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+    @media (max-width: 980px) { .formStep { grid-template-columns: 1fr; } .previewWrap { display: none; } }
+    .qRow { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 10px; align-items: center; margin-top: 10px; }
+    .req { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+    .req input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .previewWrap { perspective: 1200px; position: sticky; top: 92px; }
+    .phone { padding: 12px; border-radius: 38px; background: linear-gradient(160deg, #334155, #0F172A); box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, 0 6px 0 #020617, 0 40px 60px -26px rgba(15,23,42,.7); transform: rotateY(-14deg) rotateX(4deg); }
+    .screen { min-height: 470px; padding: 18px 16px; border-radius: 28px; background: var(--canvas); font-size: 13px; overflow: hidden; }
+    .screen .t { font-weight: 800; font-size: 19px; line-height: 1.1; color: var(--navy); letter-spacing: -.02em; }
+    .screen .o { margin-top: 3px; color: var(--ink-3); font-weight: 600; }
+    .pv { margin-top: 10px; padding: 9px 10px; border-radius: 11px; background: var(--surface); box-shadow: var(--lift-1); font-weight: 600; color: var(--ink-3); }
+    .pv.q { color: var(--ink-2); }
+    .pvDays { display: flex; gap: 6px; margin-top: 12px; overflow: hidden; }
+    .pvDays span { flex: none; padding: 6px 8px; border-radius: 10px; background: var(--navy); color: #fff; font-weight: 700; font-size: 12px; }
+    .pvBtn { margin-top: 14px; padding: 10px; border-radius: 11px; background: var(--accent); color: #fff; text-align: center; font-weight: 800; box-shadow: 0 3px 0 var(--accent-edge); }
+
+    .opt { display: block; }
+    .optGroup { display: grid; gap: 10px; }
+    .capRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .capRow .field { width: 120px; }
+
+    .review { display: grid; gap: 12px; }
+    .rv { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 16px; }
+    @media (max-width: 640px) { .rv { grid-template-columns: 1fr auto; } .rv .k { grid-column: 1 / -1; } }
+    .rv .k { font-weight: 700; color: var(--ink-3); font-size: 15px; }
+    .rv .v { font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+    .rv .v small { display: block; font-weight: 500; color: var(--ink-3); }
+
+    .done { text-align: center; }
+    .done .gateIcon { background: linear-gradient(160deg, #10B981, #059669); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 6px 0 #064E3B, 0 30px 40px -18px rgba(5,150,105,.6); }
+    .linkCards { display: grid; gap: 14px; margin-top: 26px; text-align: left; }
+    .lc { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 18px; }
+    @media (max-width: 640px) { .lc { grid-template-columns: 1fr; } }
+    .lc .n { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--navy); color: #fff; font-weight: 800; font-size: 20px; box-shadow: 0 4px 0 #020617; }
+    .lc:first-child .n { background: var(--accent); box-shadow: 0 4px 0 var(--accent-edge); }
+    .lc h3 { font-size: 18px; }
+    .lc .u { margin-top: 3px; font-size: 14.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+    .lc .pc { margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+    .lc .pc .code { padding: 2px 9px; border-radius: 8px; background: var(--surface); box-shadow: var(--lift-1); color: var(--navy); }
+    .lcBtns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .qrBox { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; margin-top: 26px; padding: 22px; }
+    .qrBox .qr { padding: 10px; border-radius: 18px; background: #fff; box-shadow: var(--lift-2); }
+    .qrBox .qr:empty { display: none; }
+    .qrBox p { max-width: 34ch; text-align: left; color: var(--ink-2); }
+    @media (max-width: 520px) { .topbar .barBtn { display: none; } }
+    @media print {
+      .topbar, .rail, .demoBar, .noPrint { display: none !important; }
+      .layout { display: block; padding: 0; }
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span id="mark"></span>VolunteerFlow</a>
+    <span class="spacer"></span>
+    <a class="barBtn" href="/#book"><span>Have <span class="ownerName">us</span> build it</span></a>
+  </header>
+
+  <div class="layout">
+    <ol class="rail" id="rail" aria-label="Steps"></ol>
+    <main class="card" id="card" aria-live="polite"></main>
+  </div>
+
+  <script>
+  (function () {
+    const $ = VF.$, el = VF.el;
+    $('mark').outerHTML = VF.mark;
+    document.querySelectorAll('.ownerName').forEach(function (n) { n.textContent = VF.cfg.OWNER_NAME || 'us'; });
+    if (VF.demo) { VF.demoBanner(); const s = document.createElement('script'); s.src = '/assets/demo.js'; document.head.appendChild(s); }
+
+    const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const S = {
+      step: 0,
+      ev: { name: '', org: '', location: '', description: '' },
+      multi: false, single: '', days: [], maker: 'weekly',
+      slots: [{ start: '09:00', end: '12:00', label: '', capacity: '' }, { start: '12:00', end: '15:00', label: '', capacity: '' }],
+      phone: false, questions: [],
+      autoConfirm: false, capOn: false, cap: '4', stationAdd: true, stationPeople: true,
+      contactName: '', contactEmail: '', tz: TZ, agree: false
+    };
+    try { const saved = JSON.parse(sessionStorage.getItem('vf_wizard') || 'null'); if (saved && saved.ev) Object.assign(S, saved, { step: Math.min(saved.step || 0, 5) }); } catch (e) { /* fresh */ }
+    function persist() { try { sessionStorage.setItem('vf_wizard', JSON.stringify(S)); } catch (e) { /* ignore */ } }
+
+    const STEPS = [
+      { t: 'Your event', render: stepEvent, check: checkEvent },
+      { t: 'Dates', render: stepDates, check: checkDates },
+      { t: 'Time slots', render: stepSlots, check: checkSlots },
+      { t: 'Sign-up form', render: stepForm, check: function () { return ''; } },
+      { t: 'Rules', render: stepRules, check: checkRules },
+      { t: 'You', render: stepYou, check: checkYou },
+      { t: 'Review', render: stepReview, check: function () { return ''; } }
+    ];
+
+    const todayIso = VF.todayIn(TZ);
+    const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const finalDays = () => S.multi ? S.days.slice().sort() : (S.single ? [S.single] : []);
+    const slotName = (s) => (s.label || '').trim() || (s.start && s.end ? VF.hm(s.start) + ' to ' + VF.hm(s.end) : '');
+
+    /* ---------- shell ---------- */
+    function render() {
+      const rail = $('rail'); rail.textContent = '';
+      STEPS.forEach(function (s, i) {
+        rail.appendChild(el('li', { class: i === S.step ? 'on' : (i < S.step ? 'done' : '') }, el('i', { text: i < S.step ? '\u2713' : String(i + 1) }), el('span', { text: s.t })));
+      });
+      const card = $('card'); card.textContent = '';
+      const body = el('div', { class: 'step' });
+      STEPS[S.step].render(body);
+      card.appendChild(body);
+      const err = el('div', { class: 'err', id: 'err' });
+      card.appendChild(err);
+      const back = el('button', { class: 'btn btn-quiet', type: 'button', text: 'Back', onclick: function () { S.step--; persist(); render(); window.scrollTo({ top: 0 }); } });
+      if (S.step === 0) back.style.visibility = 'hidden';
+      const last = S.step === STEPS.length - 1;
+      const next = el('button', { class: 'btn btn-accent', id: 'nextBtn', type: 'button', text: last ? 'Create my event' : 'Continue', onclick: last ? create : goNext });
+      card.appendChild(el('div', { class: 'nav' }, back, next));
+      const first = card.querySelector('input, textarea, select');
+      if (first && S.step !== 6) setTimeout(function () { first.focus({ preventScroll: true }); }, 30);
+    }
+    function showErr(text) { const e = $('err'); e.textContent = ''; if (text) e.appendChild(el('div', { class: 'msg err' }, el('span', { class: 't', text: text }))); }
+    function goNext() {
+      const problem = STEPS[S.step].check();
+      if (problem) { showErr(problem); VF.shake($('nextBtn')); return; }
+      S.step++; persist(); render(); window.scrollTo({ top: 0 });
+    }
+    function head(box, title, lede) { box.appendChild(el('h1', { text: title })); if (lede) box.appendChild(el('p', { class: 'lede', text: lede })); }
+    function field(label, key, obj, opts) {
+      opts = opts || {};
+      const id = 'f_' + key;
+      const input = el(opts.area ? 'textarea' : 'input', { class: 'field', id: id, type: opts.type || 'text', placeholder: opts.ph || '', maxlength: opts.max || 200, autocomplete: opts.ac || 'off', value: obj[key] || '',
+        oninput: function () { obj[key] = this.value; persist(); if (opts.after) opts.after(); } });
+      return el('div', {}, el('label', { class: 'label', for: id }, label, opts.optional ? el('small', { text: ' optional' }) : null), input, opts.hint ? el('div', { class: 'hint', text: opts.hint }) : null);
+    }
+
+    /* ---------- 1. event ---------- */
+    function stepEvent(box) {
+      head(box, 'Tell us about your event', 'This shows at the top of your sign-up page and in every email.');
+      box.appendChild(el('div', { class: 'stack' },
+        field('Event name', 'name', S.ev, { ph: 'e.g. Spring Food Drive', max: 120 }),
+        field('Organization', 'org', S.ev, { ph: 'e.g. Riverside High Key Club', optional: true, max: 120 }),
+        field('Where is it?', 'location', S.ev, { ph: 'e.g. Riverside Community Center, 12 Oak St', optional: true, max: 160 }),
+        field('What will volunteers do?', 'description', S.ev, { area: true, optional: true, max: 600, ph: 'A sentence or two. What to wear, what to bring, who to ask for.' })));
+    }
+    function checkEvent() { return S.ev.name.trim() ? '' : 'Give your event a name.'; }
+
+    /* ---------- 2. dates ---------- */
+    function stepDates(box) {
+      head(box, 'When is it?', 'Pick one day, or as many days as your event runs.');
+      const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Event length' },
+        el('button', { type: 'button', 'aria-pressed': String(!S.multi), text: 'One day', onclick: function () { S.multi = false; persist(); render(); } }),
+        el('button', { type: 'button', 'aria-pressed': String(S.multi), text: 'More than one day', onclick: function () { S.multi = true; if (S.single && S.days.indexOf(S.single) === -1) S.days.push(S.single); persist(); render(); } }));
+      box.appendChild(seg);
+      if (!S.multi) {
+        box.appendChild(el('div', { style: 'margin-top:22px;max-width:280px' }, el('label', { class: 'label', for: 'single' }, 'Date'),
+          el('input', { class: 'field', id: 'single', type: 'date', min: todayIso, value: S.single, oninput: function () { S.single = this.value; persist(); } })));
+        return;
+      }
+      const tabs = el('div', { class: 'tabs', role: 'group', 'aria-label': 'How to add dates' });
+      [['weekly', 'Same days every week'], ['row', 'Days in a row'], ['pick', 'Pick dates']].forEach(function (m) {
+        tabs.appendChild(el('button', { type: 'button', 'aria-pressed': String(S.maker === m[0]), text: m[1], onclick: function () { S.maker = m[0]; persist(); render(); } }));
+      });
+      box.appendChild(tabs);
+      const maker = el('div', { class: 'maker inset' });
+      const start = el('input', { class: 'field', id: 'mkStart', type: 'date', min: todayIso, value: S.days[0] || '' });
+      const startF = el('div', { class: 'f' }, el('label', { class: 'label', for: 'mkStart', text: S.maker === 'pick' ? 'Date' : 'Starting' }), start);
+      if (S.maker === 'weekly') {
+        const wk = el('input', { class: 'field', id: 'mkWeeks', type: 'number', min: '1', max: '26', value: '6' });
+        const wds = el('div', { class: 'weekdays', role: 'group', 'aria-label': 'Days of the week' });
+        ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (d, i) {
+          wds.appendChild(el('label', {}, el('input', { type: 'checkbox', value: String(i), checked: i === 0 || i === 6 }), d));
+        });
+        maker.appendChild(el('div', { style: 'flex-basis:100%' }, el('span', { class: 'label', text: 'Which days of the week?' }), wds));
+        maker.appendChild(startF);
+        maker.appendChild(el('div', { class: 'f' }, el('label', { class: 'label', for: 'mkWeeks', text: 'For how many weeks?' }), wk));
+        maker.appendChild(el('button', { class: 'btn btn-dark', type: 'button', text: 'Add these dates', onclick: function () {
+          if (!start.value) { VF.shake(start); start.focus(); return; }
+          const want = Array.from(wds.querySelectorAll('input:checked')).map(function (c) { return +c.value; });
+          if (!want.length) { VF.shake(wds); return; }
+          const weeks = Math.min(26, Math.max(1, parseInt(wk.value, 10) || 1));
+          for (let i = 0; i < weeks * 7; i++) { const d = addDays(start.value, i); if (want.indexOf(new Date(d + 'T12:00:00Z').getUTCDay()) !== -1) addDay(d); }
+          persist(); render();
+        } }));
+      } else if (S.maker === 'row') {
+        const n = el('input', { class: 'field', id: 'mkN', type: 'number', min: '2', max: '30', value: '3' });
+        maker.appendChild(startF);
+        maker.appendChild(el('div', { class: 'f' }, el('label', { class: 'label', for: 'mkN', text: 'How many days?' }), n));
+        maker.appendChild(el('button', { class: 'btn btn-dark', type: 'button', text: 'Add these dates', onclick: function () {
+          if (!start.value) { VF.shake(start); start.focus(); return; }
+          const c = Math.min(30, Math.max(1, parseInt(n.value, 10) || 1));
+          for (let i = 0; i < c; i++) addDay(addDays(start.value, i));
+          persist(); render();
+        } }));
+      } else {
+        start.value = '';
+        maker.appendChild(startF);
+        maker.appendChild(el('button', { class: 'btn btn-dark', type: 'button', text: 'Add date', onclick: function () {
+          if (!start.value) { VF.shake(start); start.focus(); return; }
+          addDay(start.value); persist(); render();
+        } }));
+      }
+      box.appendChild(maker);
+      const sorted = S.days.slice().sort();
+      if (sorted.length) {
+        box.appendChild(el('p', { class: 'dayCount' }, VF.plural(sorted.length, 'day') + ' selected', sorted.length > 1 ? el('span', { class: 'read', text: VF.dayLabel(sorted[0]) + ' to ' + VF.dayLabel(sorted[sorted.length - 1]) }) : null));
+        const chips = el('div', { class: 'dayChips' });
+        sorted.forEach(function (d) {
+          chips.appendChild(el('span', { class: 'chip' }, VF.dayLabel(d), el('button', { type: 'button', 'aria-label': 'Remove ' + VF.dayLabel(d), text: '\u00d7', onclick: function () { S.days = S.days.filter(function (x) { return x !== d; }); persist(); render(); } })));
+        });
+        box.appendChild(chips);
+        box.appendChild(el('button', { class: 'linkBtn', type: 'button', style: 'margin-top:10px', text: 'Clear all dates', onclick: function () { S.days = []; persist(); render(); } }));
+      }
+    }
+    function addDay(d) { if (d && S.days.indexOf(d) === -1 && S.days.length < 60) S.days.push(d); }
+    function checkDates() {
+      const d = finalDays();
+      if (!d.length) return S.multi ? 'Add at least one date.' : 'Pick the date of your event.';
+      if (d.length > 60) return 'Up to 60 days per event.';
+      return '';
+    }
+
+    /* ---------- 3. slots ---------- */
+    const PRESETS = [
+      ['Morning and afternoon', [['08:00', '12:00'], ['12:00', '16:00']]],
+      ['One full day', [['09:00', '17:00']]],
+      ['Three 2-hour shifts', [['09:00', '11:00'], ['11:00', '13:00'], ['13:00', '15:00']]]
+    ];
+    function stepSlots(box) {
+      head(box, 'Time slots', (finalDays().length > 1 ? 'These slots repeat on each of your ' + finalDays().length + ' days. ' : '') + 'Volunteers pick the slots they can do. Spots are optional.');
+      const pr = el('div', { class: 'presets' });
+      PRESETS.forEach(function (p) {
+        pr.appendChild(el('button', { class: 'btn btn-quiet sm', type: 'button', text: p[0], onclick: function () { S.slots = p[1].map(function (t) { return { start: t[0], end: t[1], label: '', capacity: '' }; }); persist(); render(); } }));
+      });
+      box.appendChild(pr);
+      S.slots.forEach(function (s, i) {
+        const nm = el('input', { class: 'field', id: 'sl' + i, placeholder: slotName(Object.assign({}, s, { label: '' })) || 'e.g. Setup crew', maxlength: '80', value: s.label, oninput: function () { s.label = this.value; persist(); } });
+        const row = el('div', { class: 'slotRow inset' },
+          el('div', {}, el('label', { class: 'label', for: 'st' + i, text: 'Starts' }), el('input', { class: 'field', id: 'st' + i, type: 'time', value: s.start, oninput: function () { s.start = this.value; nm.placeholder = slotName(Object.assign({}, s, { label: '' })) || 'e.g. Setup crew'; persist(); } })),
+          el('div', {}, el('label', { class: 'label', for: 'en' + i, text: 'Ends' }), el('input', { class: 'field', id: 'en' + i, type: 'time', value: s.end, oninput: function () { s.end = this.value; nm.placeholder = slotName(Object.assign({}, s, { label: '' })) || 'e.g. Setup crew'; persist(); } })),
+          el('div', { class: 'nm' }, el('label', { class: 'label', for: 'sl' + i }, 'Name ', el('small', { text: 'optional' })), nm),
+          el('div', {}, el('label', { class: 'label', for: 'cp' + i, text: 'Spots' }), el('input', { class: 'field', id: 'cp' + i, type: 'number', min: '1', max: '999', placeholder: 'Any', value: s.capacity, oninput: function () { s.capacity = this.value; persist(); } })),
+          el('button', { class: 'iconBtn', type: 'button', 'aria-label': 'Remove this slot', disabled: S.slots.length === 1, onclick: function () { S.slots.splice(i, 1); persist(); render(); },
+            html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' }));
+        box.appendChild(row);
+      });
+      if (S.slots.length < 12) box.appendChild(el('button', { class: 'linkBtn', type: 'button', style: 'margin-top:14px', text: 'Add another slot', onclick: function () {
+        const last = S.slots[S.slots.length - 1] || {};
+        S.slots.push({ start: last.end || '', end: '', label: '', capacity: '' }); persist(); render();
+      } }));
+    }
+    function checkSlots() {
+      const names = [];
+      for (let i = 0; i < S.slots.length; i++) {
+        const s = S.slots[i];
+        if (s.start && s.end && s.end <= s.start) return 'Slot ' + (i + 1) + ' ends before it starts.';
+        const n = slotName(s);
+        if (!n) return 'Slot ' + (i + 1) + ' needs a start and end time, or a name.';
+        if (names.indexOf(n.toLowerCase()) !== -1) return 'Two slots are both called "' + n + '". Give one a name.';
+        names.push(n.toLowerCase());
+      }
+      return '';
+    }
+
+    /* ---------- 4. form ---------- */
+    function stepForm(box) {
+      head(box, 'Your sign-up form', 'Name and email are always asked. Add anything else you need to know.');
+      const left = el('div', { class: 'stack' });
+      left.appendChild(el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: S.phone, onchange: function () { S.phone = this.checked; persist(); preview(); } }), el('span', {}, 'Ask for a phone number', el('small', { text: 'Optional for volunteers to fill in' }))));
+      const qs = el('div', {});
+      S.questions.forEach(function (q, i) {
+        qs.appendChild(el('div', { class: 'qRow' },
+          el('input', { class: 'field', placeholder: 'e.g. T-shirt size', 'aria-label': 'Question ' + (i + 1), maxlength: '120', value: q.label, oninput: function () { q.label = this.value; persist(); preview(); } }),
+          el('label', { class: 'req' }, el('input', { type: 'checkbox', checked: q.required, onchange: function () { q.required = this.checked; persist(); preview(); } }), 'Required'),
+          el('button', { class: 'iconBtn', type: 'button', 'aria-label': 'Remove question', onclick: function () { S.questions.splice(i, 1); persist(); render(); }, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' })));
+      });
+      left.appendChild(el('div', {}, el('span', { class: 'label', text: 'Your questions' }), S.questions.length ? qs : el('p', { class: 'muted', text: 'None yet. Common ones: T-shirt size, school or grade, emergency contact, dietary needs.' })));
+      if (S.questions.length < 5) left.appendChild(el('div', {}, el('button', { class: 'btn btn-quiet sm', type: 'button', text: 'Add a question', onclick: function () { S.questions.push({ label: '', required: false }); persist(); render(); setTimeout(function () { const all = box.querySelectorAll('.qRow input.field'); if (all.length) all[all.length - 1].focus(); }, 40); } })));
+      const pw = el('div', { class: 'previewWrap', 'aria-hidden': 'true' }, el('div', { class: 'phone' }, el('div', { class: 'screen', id: 'pvScreen' })));
+      box.appendChild(el('div', { class: 'formStep' }, left, pw));
+      preview();
+    }
+    function preview() {
+      const sc = $('pvScreen'); if (!sc) return;
+      sc.textContent = '';
+      sc.appendChild(el('div', { class: 't', text: S.ev.name || 'Your event' }));
+      sc.appendChild(el('div', { class: 'o', text: S.ev.org || (finalDays().length + (finalDays().length === 1 ? ' day' : ' days')) }));
+      const pd = el('div', { class: 'pvDays' });
+      finalDays().slice(0, 4).forEach(function (d) { pd.appendChild(el('span', { text: VF.dayLabel(d) })); });
+      sc.appendChild(pd);
+      ['Your name', 'Email'].concat(S.phone ? ['Phone'] : []).forEach(function (l) { sc.appendChild(el('div', { class: 'pv', text: l })); });
+      S.questions.forEach(function (q) { if (q.label.trim()) sc.appendChild(el('div', { class: 'pv q', text: q.label + (q.required ? ' *' : '') })); });
+      sc.appendChild(el('div', { class: 'pvBtn', text: 'Sign me up' }));
+    }
+
+    /* ---------- 5. rules ---------- */
+    function stepRules(box) {
+      head(box, 'How should it run?', 'You can change all of this later on the organizer page.');
+      const opt = function (val, title, sub) {
+        return el('label', { class: 'check' }, el('input', { type: 'radio', name: 'confirm', checked: S.autoConfirm === val, onchange: function () { S.autoConfirm = val; persist(); } }), el('span', {}, title, el('small', { text: sub })));
+      };
+      box.appendChild(el('div', { class: 'stack' },
+        el('div', {}, el('span', { class: 'label', text: 'When someone signs up' }), el('div', { class: 'optGroup' },
+          opt(false, 'I review each sign-up first', 'You confirm people on the organizer page, then their code is emailed.'),
+          opt(true, 'Confirm them automatically', 'Their check-in code is emailed as soon as they sign up.'))),
+        el('div', {}, el('span', { class: 'label', text: 'Hours' }),
+          el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: S.capOn, onchange: function () { S.capOn = this.checked; persist(); render(); } }),
+            el('span', {}, 'Cap each shift', el('small', { text: 'Nobody earns more than this per shift. Forgotten check-outs are closed at the cap.' }))),
+          S.capOn ? el('div', { class: 'capRow', style: 'margin-top:10px' }, el('input', { class: 'field', id: 'cap', type: 'number', min: '0.5', max: '24', step: '0.25', value: S.cap, 'aria-label': 'Hours cap', oninput: function () { S.cap = this.value; persist(); } }), el('span', { class: 'muted', text: 'hours per shift' })) : null),
+        el('div', {}, el('span', { class: 'label', text: 'Returning volunteers' }),
+          el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: S.stationAdd, onchange: function () { S.stationAdd = this.checked; persist(); } }),
+            el('span', {}, 'Let the check-in desk add today for someone who signed up for other days', el('small', { text: 'Their earlier days and hours stay exactly as they are.' }))),
+          el('label', { class: 'check', style: 'margin-top:10px' }, el('input', { type: 'checkbox', checked: S.stationPeople !== false, onchange: function () { S.stationPeople = this.checked; persist(); } }),
+            el('span', {}, 'Let the check-in desk add walk-in volunteers', el('small', { text: 'For people who never signed up. They get a code and are checked in for today.' }))))));
+    }
+    function checkRules() { if (S.capOn) { const n = parseFloat(S.cap); if (!(n > 0 && n <= 24)) return 'Enter an hours cap between 0.5 and 24.'; } return ''; }
+
+    /* ---------- 6. you ---------- */
+    function stepYou(box) {
+      head(box, 'Where should we send your links?', 'You get the organizer passcode by email, so use an address you check.');
+      let zones = [TZ];
+      try { if (Intl.supportedValuesOf) zones = Intl.supportedValuesOf('timeZone'); } catch (e) { /* old browser */ }
+      if (zones.indexOf(S.tz) === -1) zones.unshift(S.tz);
+      const tzSel = el('select', { class: 'field', id: 'tz', onchange: function () { S.tz = this.value; persist(); } }, zones.map(function (z) { return el('option', { value: z, text: z.replace(/_/g, ' '), selected: z === S.tz }); }));
+      box.appendChild(el('div', { class: 'stack' },
+        el('div', { class: 'grid2' }, field('Your name', 'contactName', S, { ac: 'name', max: 80 }), field('Your email', 'contactEmail', S, { type: 'email', ac: 'email', max: 200 })),
+        el('div', {}, el('label', { class: 'label', for: 'tz', text: 'Time zone of the event' }), tzSel, el('div', { class: 'hint', text: 'Used to know which day is "today" at the check-in desk.' })),
+        el('label', { class: 'check' }, el('input', { type: 'checkbox', id: 'agree', checked: S.agree, onchange: function () { S.agree = this.checked; persist(); } }),
+          el('span', {}, 'I\'ll tell volunteers what\'s collected', el('small', { text: 'Names, emails, your questions and check-in times are stored only to run this event, and can be deleted afterward.' })))));
+      box.appendChild(el('input', { class: 'honey', id: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' }));
+    }
+    function checkYou() {
+      if (!S.contactName.trim()) return 'Add your name.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.contactEmail.trim())) return 'Add a valid email address.';
+      if (!S.agree) return 'Tick the box to confirm you\'ll tell volunteers what\'s collected.';
+      return '';
+    }
+
+    /* ---------- 7. review ---------- */
+    function stepReview(box) {
+      head(box, 'Look it over', 'Create it, and your links work right away.');
+      const days = finalDays();
+      const rv = function (k, v, sub, step) {
+        return el('div', { class: 'rv inset' }, el('span', { class: 'k', text: k }), el('span', { class: 'v' }, v, sub ? el('small', { text: sub }) : null),
+          el('button', { class: 'linkBtn', type: 'button', text: 'Edit', 'aria-label': 'Edit ' + k, onclick: function () { S.step = step; persist(); render(); } }));
+      };
+      box.appendChild(el('div', { class: 'review' },
+        rv('Event', S.ev.name, [S.ev.org, S.ev.location].filter(Boolean).join(', '), 0),
+        rv('Dates', VF.plural(days.length, 'day'), days.slice(0, 6).map(function (d) { return VF.dayLabel(d); }).join(', ') + (days.length > 6 ? ' and ' + (days.length - 6) + ' more' : ''), 1),
+        rv('Time slots', S.slots.map(slotName).join(', '), S.slots.some(function (s) { return s.capacity; }) ? 'With spot limits' : 'No spot limits', 2),
+        rv('Sign-up form', 'Name, email' + (S.phone ? ', phone' : '') + (S.questions.filter(function (q) { return q.label.trim(); }).length ? ' + ' + VF.plural(S.questions.filter(function (q) { return q.label.trim(); }).length, 'question') : ''), '', 3),
+        rv('Rules', S.autoConfirm ? 'Confirm sign-ups automatically' : 'You review each sign-up', (S.capOn ? 'Capped at ' + S.cap + ' hours a shift. ' : '') + (S.stationAdd ? 'Desk can add a day for returning volunteers.' : ''), 4),
+        rv('Your details', S.contactName, S.contactEmail + ', ' + S.tz.replace(/_/g, ' '), 5)));
+    }
+
+    async function create() {
+      const btn = $('nextBtn');
+      if (!VF.configured && !VF.demo) { showErr('This site isn\'t connected to its backend yet. You can still try the whole flow in demo mode.'); $('err').appendChild(el('p', { style: 'margin-top:12px' }, el('a', { class: 'btn btn-quiet sm', href: '/start/?demo=1', text: 'Try it in demo mode' }))); return; }
+      VF.setLoading(btn, true); showErr('');
+      const payload = {
+        name: S.ev.name, org: S.ev.org, location: S.ev.location, description: S.ev.description,
+        days: finalDays(), tz: S.tz, contactName: S.contactName, contactEmail: S.contactEmail,
+        slots: S.slots.map(function (s) { return { label: slotName(s), start: s.start, end: s.end, capacity: s.capacity ? parseInt(s.capacity, 10) : null }; }),
+        questions: S.questions.filter(function (q) { return q.label.trim(); }),
+        settings: { autoConfirm: S.autoConfirm, hoursLimit: S.capOn ? parseFloat(S.cap) : null, stationAddShift: S.stationAdd, stationAddPeople: S.stationPeople !== false, collectPhone: S.phone }
+      };
+      const r = await VF.api('createEvent', { event: payload, siteUrl: location.origin, website: ($('website') || {}).value || '' }, 45000);
+      VF.setLoading(btn, false);
+      if (!r.ok) {
+        const map = { name: 0, days: 1, slots: 2, contactName: 5, contactEmail: 5 };
+        if (r.field && map[r.field] !== undefined && map[r.field] !== S.step) { S.step = map[r.field]; render(); }
+        showErr(r.message); return;
+      }
+      try { sessionStorage.removeItem('vf_wizard'); } catch (e) { /* ignore */ }
+      success(r);
+    }
+
+    function success(r) {
+      // This page knows its own address, so build the links here (the backend's copy is for the email).
+      r.links = { signup: VF.abs('/e/', { id: r.eventId }), station: VF.abs('/station/', { e: r.eventId }), organizer: VF.abs('/organizer/', { e: r.eventId }) };
+      $('rail').hidden = true;
+      $('card').parentNode.style.gridTemplateColumns = '1fr';
+      $('card').style.maxWidth = '820px'; $('card').style.margin = '0 auto'; $('card').style.width = '100%';
+      const card = $('card'); card.textContent = '';
+      const done = el('div', { class: 'done step' });
+      done.appendChild(el('div', { class: 'gateIcon', html: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>' }));
+      done.appendChild(el('h1', { text: 'Your event is live' }));
+      done.appendChild(el('p', { class: 'lede', style: 'margin:12px auto 0', text: VF.demo ? 'Demo mode: these links work in this browser only.' : 'We also emailed these links and passcodes to ' + S.contactEmail.trim() + '. Save them somewhere safe.' }));
+      const lc = function (n, title, url, pass, passLabel, openText) {
+        const copy = el('button', { class: 'btn btn-quiet sm', type: 'button', text: 'Copy link', onclick: function () { VF.copy(url, copy); } });
+        return el('div', { class: 'lc inset' }, el('span', { class: 'n', text: n }),
+          el('div', {}, el('h3', { text: title }), el('div', { class: 'u', text: url }), pass ? el('div', { class: 'pc' }, passLabel + ': ', el('span', { class: 'code', text: pass })) : null),
+          el('div', { class: 'lcBtns noPrint' }, copy, el('a', { class: 'btn btn-accent sm', href: url, target: '_blank', rel: 'noopener', text: openText })));
+      };
+      done.appendChild(el('div', { class: 'linkCards' },
+        lc('1', 'Sign-up page: share with volunteers', r.links.signup, null, null, 'Open'),
+        lc('2', 'Check-in station: for the door', r.links.station, r.stationPasscode, 'Station passcode', 'Open'),
+        lc('3', 'Organizer page: just for you', r.links.organizer, r.organizerPasscode, 'Organizer passcode', 'Open')));
+      const qr = el('div', { class: 'qr', id: 'qr' });
+      done.appendChild(el('div', { class: 'qrBox inset' }, qr, el('p', {}, el('b', { text: 'Put this on your flyer. ' }), 'Scanning it opens your sign-up page.')));
+      done.appendChild(el('div', { class: 'noPrint', style: 'display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px' },
+        el('button', { class: 'btn btn-quiet', type: 'button', text: 'Print this page', onclick: function () { window.print(); } }),
+        el('a', { class: 'btn btn-accent', href: r.links.organizer, text: 'Go to my organizer page' })));
+      card.appendChild(done);
+      const draw = function () { if (!VF.qr(qr, r.links.signup, 170)) qr.remove(); };
+      if (typeof window.qrcode === 'function') draw(); else window.addEventListener('load', draw);
+      window.scrollTo({ top: 0 });
+    }
+
+    // If self-serve is paused, say so up front.
+    if (VF.configured && !VF.demo) VF.api('ping').then(function (r) {
+      if (r && r.ok && r.selfServe === false) {
+        const card = $('card'); card.textContent = '';
+        card.appendChild(el('h1', { text: 'Self-serve setup is paused' }));
+        card.appendChild(el('p', { class: 'lede', text: 'Send a build request instead and we\'ll set up your event with you.' }));
+        card.appendChild(el('a', { class: 'btn btn-accent', href: '/#book', text: 'Request a build' }));
+      }
+    });
+    render();
+  })();
+  </script>
+</body>
+</html>
